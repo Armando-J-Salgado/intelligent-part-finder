@@ -1,0 +1,17 @@
+{
+  "type": "class",
+  "title": "Ejemplo: repositorio de pedidos",
+  "nodes": [
+    { "id": "service", "kind": "class", "label": "OrderService", "attributes": ["- orders: OrderRepository"], "methods": ["+ place(order: Order): void"] },
+    { "id": "repo", "kind": "interface", "label": "OrderRepository", "methods": ["+ save(order: Order): void", "+ find(id: string): Order"] },
+    { "id": "sql", "kind": "class", "label": "SqlOrderRepository", "attributes": ["- db: Pool"], "methods": ["+ save(order: Order): void", "+ find(id: string): Order"] },
+    { "id": "order", "kind": "class", "label": "Order", "stereotype": "entity", "attributes": ["+ id: string", "+ total: Money"] },
+    { "id": "item", "kind": "class", "label": "OrderItem", "attributes": ["+ quantity: number"] }
+  ],
+  "edges": [
+    { "from": "service", "to": "repo", "kind": "dependency", "label": "usa" },
+    { "from": "sql", "to": "repo", "kind": "realization" },
+    { "from": "repo", "to": "order", "kind": "dependency" },
+    { "from": "order", "to": "item", "kind": "composition", "label": "1..*" }
+  ]
+}

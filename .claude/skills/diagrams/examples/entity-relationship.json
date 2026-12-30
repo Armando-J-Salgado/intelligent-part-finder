@@ -1,0 +1,25 @@
+{
+  "type": "er",
+  "title": "Ejemplo: pedidos",
+  "nodes": [
+    { "id": "customer", "kind": "entity", "label": "customer", "fields": [
+      { "key": "PK", "name": "id", "type": "uuid" },
+      { "key": "UK", "name": "email", "type": "varchar(255)" } ] },
+    { "id": "order", "kind": "entity", "label": "order", "fields": [
+      { "key": "PK", "name": "id", "type": "uuid" },
+      { "key": "FK", "name": "customer_id", "type": "uuid" },
+      { "name": "created_at", "type": "timestamptz" } ] },
+    { "id": "item", "kind": "entity", "label": "order_item", "fields": [
+      { "key": ["PK", "FK"], "name": "order_id", "type": "uuid" },
+      { "key": ["PK", "FK"], "name": "product_id", "type": "uuid" },
+      { "name": "quantity", "type": "integer" } ] },
+    { "id": "product", "kind": "entity", "label": "product", "color": "green", "fields": [
+      { "key": "PK", "name": "id", "type": "uuid" },
+      { "name": "name", "type": "text" } ] }
+  ],
+  "edges": [
+    { "from": "customer", "to": "order", "label": "realiza", "fromCard": "one", "toCard": "zero-many" },
+    { "from": "order", "to": "item", "label": "contiene", "fromCard": "one", "toCard": "one-many" },
+    { "from": "product", "to": "item", "label": "aparece en", "fromCard": "one", "toCard": "zero-many" }
+  ]
+}

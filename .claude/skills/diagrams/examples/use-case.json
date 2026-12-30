@@ -1,0 +1,24 @@
+{
+  "type": "usecase",
+  "title": "Ejemplo: casos de uso de una biblioteca",
+  "nodes": [
+    { "id": "reader", "kind": "actor", "label": "Lector" },
+    {
+      "id": "library", "kind": "subject", "label": "Biblioteca",
+      "children": [
+        { "id": "search", "kind": "usecase", "label": "Buscar libro" },
+        { "id": "borrow", "kind": "usecase", "label": "Pedir préstamo" },
+        { "id": "login", "kind": "usecase", "label": "Iniciar sesión" },
+        { "id": "renew", "kind": "usecase", "label": "Renovar préstamo" }
+      ]
+    },
+    { "id": "librarian", "kind": "actor", "label": "Bibliotecario" }
+  ],
+  "edges": [
+    { "from": "reader", "to": "search" },
+    { "from": "reader", "to": "borrow" },
+    { "from": "borrow", "to": "login", "kind": "include" },
+    { "from": "renew", "to": "borrow", "kind": "extend" },
+    { "from": "login", "to": "librarian" }
+  ]
+}

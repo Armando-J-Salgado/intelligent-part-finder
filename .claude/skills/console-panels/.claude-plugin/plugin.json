@@ -1,0 +1,6 @@
+{
+  "name": "console-panels",
+  "version": "0.1.0",
+  "description": "Divide la consola: conversación y preguntas a la izquierda, tareas y registro de acciones a la derecha",
+  "types": "./types/index.d.ts"
+}

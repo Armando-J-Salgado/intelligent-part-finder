@@ -1,0 +1,26 @@
+{
+  "type": "flow",
+  "title": "Ejemplo: aprobación de una compra",
+  "nodes": [
+    { "id": "buyer", "kind": "lane", "label": "Comprador", "children": [
+      { "id": "start", "kind": "start", "label": "Inicio" },
+      { "id": "request", "kind": "io", "label": "Enviar solicitud" },
+      { "id": "fix", "kind": "process", "label": "Corregir datos" } ] },
+    { "id": "manager", "kind": "lane", "label": "Gerencia", "children": [
+      { "id": "review", "kind": "process", "label": "Revisar solicitud" },
+      { "id": "ok", "kind": "decision", "label": "¿Está completa?" },
+      { "id": "store", "kind": "datastore", "label": "Registro de compras" },
+      { "id": "order", "kind": "document", "label": "Orden de compra" },
+      { "id": "end", "kind": "end", "label": "Fin" } ] }
+  ],
+  "edges": [
+    { "from": "start", "to": "request" },
+    { "from": "request", "to": "review" },
+    { "from": "review", "to": "ok" },
+    { "from": "ok", "to": "order", "label": "Sí" },
+    { "from": "ok", "to": "fix", "back": true, "label": "No" },
+    { "from": "fix", "to": "request" },
+    { "from": "order", "to": "store", "kind": "async", "label": "guarda" },
+    { "from": "order", "to": "end" }
+  ]
+}

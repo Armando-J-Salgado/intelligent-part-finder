@@ -1,0 +1,22 @@
+{
+  "type": "c4",
+  "title": "Ejemplo: contenedores de una tienda",
+  "nodes": [
+    { "id": "client", "kind": "person", "label": "Cliente", "description": "Compra productos" },
+    {
+      "id": "shop", "kind": "boundary", "label": "Tienda", "tech": "Sistema",
+      "children": [
+        { "id": "web", "kind": "container", "label": "Sitio web", "tech": "Next.js", "description": "Muestra el catálogo y el carrito" },
+        { "id": "api", "kind": "container", "label": "API", "tech": "NestJS", "description": "Reglas de compra" },
+        { "id": "db", "kind": "database", "label": "Base de datos", "tech": "PostgreSQL", "description": "Pedidos y productos" }
+      ]
+    },
+    { "id": "bank", "kind": "system", "external": true, "label": "Banco", "description": "Procesa los pagos" }
+  ],
+  "edges": [
+    { "from": "client", "to": "web", "label": "Compra en\n[HTTPS]" },
+    { "from": "web", "to": "api", "label": "Consulta\n[JSON/HTTPS]" },
+    { "from": "api", "to": "db", "label": "Lee y guarda\n[SQL]" },
+    { "from": "api", "to": "bank", "label": "Solicita cobros\n[HTTPS]" }
+  ]
+}

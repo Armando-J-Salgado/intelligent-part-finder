@@ -1,0 +1,14 @@
+{
+  "name": "part-finder-diagrams",
+  "private": true,
+  "type": "module",
+  "description": "Generador de diagramas UML, C4 y AWS en SVG y PNG",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "aws-icons": "3.3.0",
+    "elkjs": "0.12.2"
+  }
+}

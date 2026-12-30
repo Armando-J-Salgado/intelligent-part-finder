@@ -1,0 +1,12 @@
+{
+  // Reglas compartidas por la extensión de Visual Studio Code y la skill format-markdown.
+  "config": {
+    "default": true,
+    // El editor ajusta las líneas largas; las tablas y los enlaces las necesitan.
+    "MD013": false,
+    // Permite repetir un título si está en secciones distintas.
+    "MD024": { "siblings_only": true }
+  },
+  "globs": ["**/*.md"],
+  "gitignore": true
+}

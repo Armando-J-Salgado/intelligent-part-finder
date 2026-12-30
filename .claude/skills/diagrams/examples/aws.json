@@ -1,0 +1,31 @@
+{
+  "type": "aws",
+  "title": "Ejemplo: aplicación web en AWS",
+  "nodes": [
+    { "id": "users", "kind": "icon", "icon": "Users", "label": "Usuarios" },
+    { "id": "cloud", "kind": "aws-cloud", "label": "AWS Cloud", "children": [
+      { "id": "cdn", "kind": "icon", "icon": "CloudFront", "label": "CloudFront", "description": "CDN" },
+      { "id": "assets", "kind": "icon", "icon": "Simple Storage Service", "label": "S3", "description": "Archivos estáticos" },
+      { "id": "region", "kind": "region", "label": "Región us-east-1", "children": [
+        { "id": "vpc", "kind": "vpc", "label": "VPC 10.0.0.0/16", "children": [
+          { "id": "igw", "kind": "icon", "icon": "AmazonVPCInternetGateway", "label": "Internet Gateway" },
+          { "id": "public", "kind": "public-subnet", "label": "Subred pública", "children": [
+            { "id": "alb", "kind": "icon", "icon": "Elastic Load Balancing", "label": "Balanceador" },
+            { "id": "nat", "kind": "icon", "icon": "AmazonVPCNATGateway", "label": "NAT Gateway" } ] },
+          { "id": "private", "kind": "private-subnet", "label": "Subred privada: aplicación", "children": [
+            { "id": "app", "kind": "icon", "icon": "Fargate", "label": "Servicio web", "description": "Fargate" } ] },
+          { "id": "data", "kind": "private-subnet", "label": "Subred privada: datos", "children": [
+            { "id": "db", "kind": "icon", "icon": "RDS", "label": "PostgreSQL", "description": "RDS" },
+            { "id": "cache", "kind": "icon", "icon": "ElastiCache", "label": "Redis", "description": "ElastiCache" } ] } ] } ] } ] }
+  ],
+  "edges": [
+    { "from": "users", "to": "cdn", "label": "HTTPS" },
+    { "from": "cdn", "to": "assets" },
+    { "from": "cdn", "to": "igw" },
+    { "from": "igw", "to": "alb" },
+    { "from": "alb", "to": "app" },
+    { "from": "app", "to": "db", "label": "SQL" },
+    { "from": "app", "to": "cache" },
+    { "from": "app", "to": "nat", "kind": "async", "back": true, "label": "salida" }
+  ]
+}

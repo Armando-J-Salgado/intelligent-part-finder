@@ -1,0 +1,42 @@
+# Dependencias
+node_modules/
+.venv/
+
+# Compilación y cachés
+dist/
+build/
+.next/
+.turbo/
+coverage/
+*.tsbuildinfo
+__pycache__/
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+kubeconfig*
+
+# Claude Code: ajustes personales y archivos generados
+.claude/settings.local.json
+.claude/worktrees/
+.claude/skills/*/.claude-plugin/types/
+
+# Pruebas
+playwright-report/
+test-results/
+.playwright-mcp/
+
+# Helm: dependencias descargadas
+charts/**/charts/*.tgz
+
+# Registros, sistema y editores
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
