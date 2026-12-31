@@ -17,5 +17,5 @@ reemplaza por las tareas del nuevo.
 | Entorno diario con Docker Compose | Pendiente | coder | |
 | CI con puerta de seguridad | Pendiente | coder | |
 | CD simulado | Pendiente | coder | |
-| Documentación en inglés | Pendiente | context-manager | README, visión y comentarios de `.tools/` |
+| Documentación en inglés | Pendiente | context-manager | README listo; faltan la visión y los comentarios de `.tools/` |
 | Revisión final de la fase | Pendiente | reviewer | |

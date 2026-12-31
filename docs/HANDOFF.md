@@ -25,7 +25,7 @@ git switch -c feature/<nombre-tarea>
 ```
 
 Al terminar, la rama vuelve a `development` con un pull request. Commits, push y pull requests, solo cuando el usuario
-lo pida. Si `git branch -r` no muestra `origin/development`, `main` y `development` aún no se han subido a GitHub.
+lo pida. Ambas ramas ya están en GitHub.
 
 ## Siguientes pasos
 
@@ -53,7 +53,8 @@ A cargo del usuario:
 - Tavily y Gemini no se han probado con cuentas reales.
 - Antes de publicar el sitio: aviso de privacidad, y que alguien con formación legal confirme la lectura de la ley de
   datos personales.
-- El README aún dice «Part Finder» y está en español; se corrige en la tarea 11.
+- El README ya está en inglés. Quedan en español `docs/FOUNDATION.md` y `.tools/`, que se traducen en la tarea 11. Al
+  existir código, el README necesita los comandos para levantar el sistema.
 
 ## Preguntas abiertas
 

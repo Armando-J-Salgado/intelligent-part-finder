@@ -1,76 +1,87 @@
-# Part Finder
+# Kardo
 
-Plataforma para encontrar, identificar y comparar repuestos automotrices con ayuda de un agente de
-inteligencia artificial. El usuario describe la pieza, sube una fotografía o indica su vehículo, y obtiene
-opciones con precio, disponibilidad y evidencia de compatibilidad.
+An AI agent and website that helps car owners find auto parts and verify, with evidence, that they fit their vehicle.
 
-> La IA ayuda a descubrir; los datos estructurados verifican.
+> «Vos conocés tu carro. Kardo, las piezas.»
+> (You know your car. Kardo knows the parts.)
 
-Es un proyecto de graduación de ingeniería de software. Además del producto, busca demostrar el diseño,
-despliegue y evaluación de un sistema distribuido.
+Buying a car part means matching a code to a specific vehicle. A similar code can be a different part, and a wrong part
+costs money and can affect safety. In Kardo, **the AI helps to discover; the stored data verifies**. Each compatible
+result shows the catalog, edition and page that support it.
 
-**Estado:** espacio de trabajo configurado; aún no hay servicios.
+**Status:** the design is complete and approved. The application code has not started, so there is nothing to run yet.
 
-## Arquitectura prevista
+Kardo is a software engineering capstone project. Besides the product, it shows how a distributed system is designed,
+deployed and evaluated. The site is in Spanish, for car owners in El Salvador.
 
-| Capa | Tecnología |
+## What the MVP will do
+
+- Search parts by name, code or description, without an account.
+- Show whether a part fits a vehicle, the evidence, and equivalent codes from other brands.
+- Link to shop pages on Amazon, without prices.
+- Save vehicles and parts in an account.
+- Chat with the Kardo agent, which searches parts and keeps previous conversations.
+
+It covers filters first and then brakes, for Toyota, Mazda, Nissan, Honda and Kia. Photographs, prices, national shops
+and mechanical assistance are out of scope.
+
+## Architecture
+
+Six independent services, each with its own database. Between services there are only events, never HTTP calls.
+
+![Container diagram: the site calls the Kong gateway, which routes to six services that exchange events through RabbitMQ](docs/architecture/diagrams/c4/containers.png)
+
+| Layer | Technology |
 | --- | --- |
-| Interfaz | Next.js |
-| Puerta de entrada | Kong |
-| Servicios | NestJS: identidad, vehículos, catálogo, ofertas, IA y biblioteca del usuario |
-| Eventos | RabbitMQ |
-| Datos | PostgreSQL con pgvector, Redis y MinIO |
-| Desarrollo diario | Docker Compose |
-| Simulación de producción | Kubernetes local con kind, Helm y Argo Rollouts |
-| Observabilidad | OpenTelemetry, Prometheus, Grafana y Jaeger |
+| Site | Next.js |
+| Gateway | Kong |
+| Services | NestJS: identity, vehicle, catalog, marketplace, AI and library |
+| Events | RabbitMQ, with the outbox pattern |
+| Data | PostgreSQL with pgvector, Redis and MinIO |
+| AI | Gemini, for the agent and for search by meaning |
+| Daily development | Docker Compose |
+| Production simulation | Local Kubernetes with kind, Helm and Argo Rollouts |
 
-La visión completa, con historias de usuario, servicios y fases, está en
-[docs/FOUNDATION.md](docs/FOUNDATION.md).
+Personal data is encrypted with one key per user. When a person asks to be forgotten, that key is destroyed and nobody
+can read their data again.
 
-## Preparar el equipo
+The [architecture document](docs/architecture/ADR.md), also [as a PDF](docs/architecture/ADR.pdf), has the user stories,
+data model, flows and decision records.
 
-Requisitos: Git, Docker, Python 3.11 o superior, Node.js 22 o superior y
-[Claude Code](https://code.claude.com/docs). La simulación de producción necesita además kind, kubectl y
-Helm.
+## Roadmap
+
+| Phase | Content | Status |
+| --- | --- | --- |
+| 1. Design and foundations | Architecture, brand, applications that start, CI and CD | In progress |
+| 2. Accounts and vehicles | Registration, sessions, profile and vehicles | Pending |
+| 3. Catalog | Import of catalogs, search, compatibility and equivalences | Pending |
+| 4. Offers and library | Shop links and saved parts | Pending |
+| 5. Agent and landing | Conversational agent and landing page | Pending |
+| 6. Production simulation | Kubernetes, observability and canary releases | Pending |
+
+## Repository
+
+| Path | Content |
+| --- | --- |
+| [docs/architecture/](docs/architecture/) | Architecture document and its diagrams |
+| [docs/brand/](docs/brand/) | Voice, colors, fonts, interface and SEO |
+| [docs/plans/](docs/plans/) | Implementation plans |
+| [docs/FOUNDATION.md](docs/FOUNDATION.md) | Original vision, in Spanish. The architecture document replaces it where they differ |
+| [.tools/](.tools/README.md) | Scripts for daily use |
+| [.claude/](.claude/) | Rules, agents and skills for Claude Code, in Spanish |
+
+The team works in Spanish. These files record the current state: the [task board](docs/IMPLEMENTATION_LEDGER.md) and the
+[handoff](docs/HANDOFF.md).
+
+## Working on the project
+
+The project is developed with [Claude Code](https://code.claude.com/docs). For now you need Git, Node.js 22 or later,
+Python 3.11 or later and Docker, which builds the architecture PDF.
 
 ```bash
-npm ci --prefix .claude/skills/diagrams
-claude
+npm ci --prefix .claude/skills/diagrams     # installs the diagram generator
+python .tools/build-architecture-pdf.py     # rebuilds docs/architecture/ADR.pdf
+claude                                      # opens Claude Code with the project's agents and skills
 ```
 
-El primer comando instala el generador de diagramas. El segundo abre Claude Code con los agentes, las
-skills y los paneles del proyecto. El panel lateral aparece en ventanas de al
-menos 144 columnas; en las más angostas se abre con `/paneles`.
-
-## Levantar el sistema
-
-```bash
-python .tools/start-development.py   # uso diario, con Docker Compose
-python .tools/start-production.py    # simulación de producción, en Kubernetes
-```
-
-`Ctrl+C` cierra todo. Por ahora avisan que no hay servicios que levantar.
-
-## Dónde está cada cosa
-
-| Ruta | Contenido |
-| --- | --- |
-| [docs/IMPLEMENTATION_LEDGER.md](docs/IMPLEMENTATION_LEDGER.md) | Avance del plan actual |
-| [docs/HANDOFF.md](docs/HANDOFF.md) | Dónde quedamos y qué sigue |
-| [docs/plans/](docs/plans/) | Planes de implementación |
-| [docs/architecture/diagrams/](docs/architecture/diagrams/) | Diagramas en SVG y PNG |
-| [.claude/CLAUDE.md](.claude/CLAUDE.md) | Reglas de trabajo y equipo de agentes |
-| [docs/architecture/ADR.md](docs/architecture/ADR.md) | Alcance, arquitectura y decisiones |
-| [.claude/DECISIONS.md](.claude/DECISIONS.md) | Acuerdos sobre la forma de trabajo |
-| [.claude/GLOSSARY.md](.claude/GLOSSARY.md) | Vocabulario común |
-| [.tools/](.tools/README.md) | Scripts de uso diario y de pruebas |
-
-## Comandos dentro de Claude Code
-
-| Comando | Qué hace |
-| --- | --- |
-| `/paneles` | Abre el panel de tareas y registro |
-| `/quota` | Muestra la cuota usada de 5 horas y semanal |
-| `/grill-me` | Inicia una entrevista para aclarar una idea |
-| `/diagrams` | Crea o actualiza un diagrama |
-| `/format-markdown` | Corrige el formato de los documentos |
+Each task has its own branch, `feature/<task-name>`, created from `development` and merged back with a pull request.
