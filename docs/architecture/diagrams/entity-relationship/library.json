@@ -1,0 +1,220 @@
+{
+  "type": "er",
+  "title": "Library Service — Entity Relationship (UK* = unique together; encrypted = with the user's key)",
+  "nodes": [
+    {
+      "id": "part_copy",
+      "kind": "entity",
+      "label": "part_copy",
+      "color": "gray",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "brand",
+          "type": "text"
+        },
+        {
+          "name": "code",
+          "type": "text"
+        },
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "saved_parts",
+      "kind": "entity",
+      "label": "saved_parts",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": "UK*",
+          "name": "user_ref",
+          "type": "uuid"
+        },
+        {
+          "key": [
+            "FK",
+            "UK*"
+          ],
+          "name": "part_copy_id",
+          "type": "uuid"
+        },
+        {
+          "key": "UK*",
+          "name": "vehicle_ref",
+          "type": "uuid null"
+        },
+        {
+          "name": "note",
+          "type": "encrypted null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "offer_copy",
+      "kind": "entity",
+      "label": "offer_copy",
+      "color": "gray",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": [
+            "FK",
+            "UK*"
+          ],
+          "name": "part_copy_id",
+          "type": "uuid"
+        },
+        {
+          "name": "store_name",
+          "type": "text"
+        },
+        {
+          "name": "url",
+          "type": "text",
+          "key": "UK*"
+        },
+        {
+          "name": "found_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "user_keys",
+      "kind": "entity",
+      "label": "user_keys",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": "UK",
+          "name": "user_ref",
+          "type": "uuid"
+        },
+        {
+          "name": "wrapped_key",
+          "type": "bytea null"
+        },
+        {
+          "name": "master_key_version",
+          "type": "integer"
+        },
+        {
+          "name": "destroyed_at",
+          "type": "timestamptz null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "processed_events",
+      "kind": "entity",
+      "label": "processed_events",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "event_id",
+          "type": "uuid"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "part_copy",
+      "to": "saved_parts",
+      "label": "is saved as",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    },
+    {
+      "from": "part_copy",
+      "to": "offer_copy",
+      "label": "has",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    }
+  ]
+}

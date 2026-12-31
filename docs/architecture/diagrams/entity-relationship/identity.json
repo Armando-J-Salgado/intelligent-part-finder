@@ -1,0 +1,287 @@
+{
+  "type": "er",
+  "title": "Identity Service — Entity Relationship (encrypted = with the user's key)",
+  "nodes": [
+    {
+      "id": "users",
+      "kind": "entity",
+      "label": "users",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "email",
+          "type": "encrypted"
+        },
+        {
+          "key": "UK",
+          "name": "email_lookup",
+          "type": "text null"
+        },
+        {
+          "name": "password_hash",
+          "type": "encrypted"
+        },
+        {
+          "name": "display_name",
+          "type": "encrypted"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "user_keys",
+      "kind": "entity",
+      "label": "user_keys",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": [
+            "FK",
+            "UK"
+          ],
+          "name": "user_id",
+          "type": "uuid"
+        },
+        {
+          "name": "wrapped_key",
+          "type": "bytea null"
+        },
+        {
+          "name": "master_key_version",
+          "type": "integer"
+        },
+        {
+          "name": "destroyed_at",
+          "type": "timestamptz null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "sessions",
+      "kind": "entity",
+      "label": "sessions",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": "FK",
+          "name": "user_id",
+          "type": "uuid"
+        },
+        {
+          "key": "UK",
+          "name": "refresh_token_hash",
+          "type": "text"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "revoked_at",
+          "type": "timestamptz null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "password_reset_tokens",
+      "kind": "entity",
+      "label": "password_reset_tokens",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": "FK",
+          "name": "user_id",
+          "type": "uuid"
+        },
+        {
+          "key": "UK",
+          "name": "token_hash",
+          "type": "text"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "used_at",
+          "type": "timestamptz null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "email_change_tokens",
+      "kind": "entity",
+      "label": "email_change_tokens",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": "FK",
+          "name": "user_id",
+          "type": "uuid"
+        },
+        {
+          "name": "new_email",
+          "type": "encrypted"
+        },
+        {
+          "key": "UK",
+          "name": "token_hash",
+          "type": "text"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "used_at",
+          "type": "timestamptz null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "outbox_messages",
+      "kind": "entity",
+      "label": "outbox_messages",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "event_type",
+          "type": "text"
+        },
+        {
+          "name": "payload",
+          "type": "jsonb"
+        },
+        {
+          "name": "published_at",
+          "type": "timestamptz null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "users",
+      "to": "user_keys",
+      "label": "is encrypted with",
+      "fromCard": "one",
+      "toCard": "one"
+    },
+    {
+      "from": "users",
+      "to": "sessions",
+      "label": "opens",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    },
+    {
+      "from": "users",
+      "to": "password_reset_tokens",
+      "label": "requests",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    },
+    {
+      "from": "users",
+      "to": "email_change_tokens",
+      "label": "requests",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    }
+  ]
+}

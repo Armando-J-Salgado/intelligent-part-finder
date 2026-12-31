@@ -1,0 +1,396 @@
+{
+  "type": "er",
+  "title": "AI Service — Entity Relationship (encrypted = with the user's key)",
+  "nodes": [
+    {
+      "id": "vehicle_variant_copy",
+      "kind": "entity",
+      "label": "vehicle_variant_copy",
+      "color": "gray",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "make",
+          "type": "text"
+        },
+        {
+          "name": "model",
+          "type": "text"
+        },
+        {
+          "name": "year",
+          "type": "integer"
+        },
+        {
+          "name": "engine",
+          "type": "text null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "vehicle_copy",
+      "kind": "entity",
+      "label": "vehicle_copy",
+      "color": "gray",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "user_ref",
+          "type": "uuid"
+        },
+        {
+          "key": "FK",
+          "name": "vehicle_variant_id",
+          "type": "uuid"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "conversations",
+      "kind": "entity",
+      "label": "conversations",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "user_ref",
+          "type": "uuid"
+        },
+        {
+          "key": "FK",
+          "name": "vehicle_copy_id",
+          "type": "uuid null"
+        },
+        {
+          "name": "title",
+          "type": "encrypted"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "messages",
+      "kind": "entity",
+      "label": "messages",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": "FK",
+          "name": "conversation_id",
+          "type": "uuid"
+        },
+        {
+          "name": "role",
+          "type": "text"
+        },
+        {
+          "name": "content",
+          "type": "encrypted"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "agent_runs",
+      "kind": "entity",
+      "label": "agent_runs",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": "FK",
+          "name": "message_id",
+          "type": "uuid"
+        },
+        {
+          "name": "model",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "input_tokens",
+          "type": "integer"
+        },
+        {
+          "name": "output_tokens",
+          "type": "integer"
+        },
+        {
+          "name": "started_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "finished_at",
+          "type": "timestamptz null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "tool_calls",
+      "kind": "entity",
+      "label": "tool_calls",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": "FK",
+          "name": "agent_run_id",
+          "type": "uuid"
+        },
+        {
+          "key": "UK",
+          "name": "correlation_id",
+          "type": "uuid"
+        },
+        {
+          "name": "tool",
+          "type": "text"
+        },
+        {
+          "name": "arguments",
+          "type": "encrypted"
+        },
+        {
+          "name": "result",
+          "type": "encrypted null"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "user_keys",
+      "kind": "entity",
+      "label": "user_keys",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": "UK",
+          "name": "user_ref",
+          "type": "uuid"
+        },
+        {
+          "name": "wrapped_key",
+          "type": "bytea null"
+        },
+        {
+          "name": "master_key_version",
+          "type": "integer"
+        },
+        {
+          "name": "destroyed_at",
+          "type": "timestamptz null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "outbox_messages",
+      "kind": "entity",
+      "label": "outbox_messages",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "event_type",
+          "type": "text"
+        },
+        {
+          "name": "payload",
+          "type": "jsonb"
+        },
+        {
+          "name": "published_at",
+          "type": "timestamptz null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "processed_events",
+      "kind": "entity",
+      "label": "processed_events",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "event_id",
+          "type": "uuid"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "vehicle_variant_copy",
+      "to": "vehicle_copy",
+      "label": "describes",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    },
+    {
+      "from": "vehicle_copy",
+      "to": "conversations",
+      "label": "is about",
+      "fromCard": "zero-one",
+      "toCard": "zero-many"
+    },
+    {
+      "from": "conversations",
+      "to": "messages",
+      "label": "contains",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    },
+    {
+      "from": "messages",
+      "to": "agent_runs",
+      "label": "triggers",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    },
+    {
+      "from": "agent_runs",
+      "to": "tool_calls",
+      "label": "makes",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "type": "flow",
+  "title": "Part search: parts at once, shop links as they arrive",
+  "nodes": [
+    { "id": "user", "kind": "lane", "label": "User", "children": [
+      {"id":"u","kind":"io","color":"white","label":"Search for a part (no account needed)"} ] },
+    { "id": "site", "kind": "lane", "label": "Site", "children": [
+      {"id":"s","kind":"process","color":"green","label":"Show the parts, then add links as they arrive"} ] },
+    { "id": "gateway", "kind": "lane", "label": "Gateway (Kong)", "children": [
+      {"id":"kStream","kind":"process","color":"yellow","label":"Keep the offer stream open"},
+      {"id":"kCat","kind":"process","color":"yellow","label":"Limit requests per address, then route"} ] },
+    { "id": "services", "kind": "lane", "label": "Services", "children": [
+      {"id":"cached","kind":"decision","color":"yellow","label":"Marketplace: links for these codes in Redis?"},
+      {"id":"ask","kind":"process","color":"blue","label":"Marketplace: ask Tavily for pages with the codes"},
+      {"id":"fail","kind":"process","color":"red","label":"Marketplace: mark the search as failed; parts stay visible without links"},
+      {"id":"cat","kind":"process","color":"blue","label":"Catalog: find parts and their evidence"},
+      {"id":"keep","kind":"process","color":"blue","label":"Marketplace: keep titles that contain a searched code"},
+      {"id":"end","kind":"process","color":"blue","label":"Marketplace: hold the stream, send links or a notice, always publish the result"} ] },
+    { "id": "broker", "kind": "lane", "label": "Broker (RabbitMQ)", "children": [
+      {"id":"found","kind":"document","color":"purple","label":"catalog.part-search.completed.v1"},
+      {"id":"offers","kind":"document","color":"purple","label":"marketplace.offer-search.completed.v1\n(read by AI and Library)"} ] },
+    { "id": "data", "kind": "lane", "label": "Data", "children": [
+      {"id":"redis","kind":"datastore","color":"orange","label":"Redis\n(request counts,\nlinks kept 24 h)"},
+      {"id":"cdb","kind":"datastore","color":"orange","label":"Catalog database\n(parts, fitments, sources)"},
+      {"id":"mdb","kind":"datastore","color":"orange","label":"Marketplace database\n(searches, offers, usage)"} ] },
+    { "id": "external", "kind": "lane", "label": "External", "children": [
+      {"id":"tavily","kind":"process","color":"gray","label":"Tavily search, limited to amazon.com"} ] }
+  ],
+  "edges": [
+    {"from":"s","to":"kStream","label":"10a. Open stream\nfor the search id"},
+    {"from":"keep","to":"redis","label":"15. Keep links\nfor 24 h"},
+    {"from":"fail","to":"end","label":"16. failed"},
+    {"from":"kCat","to":"s","back":true,"label":"8a. Parts, at once"},
+    {"from":"kCat","to":"redis","label":"3. Count the request"},
+    {"from":"cached","to":"end","label":"11b. Found"},
+    {"from":"cached","to":"redis","label":"9b. Look up\nthe codes"},
+    {"from":"mdb","to":"tavily","color":"none"},
+    {"from":"cat","to":"found","kind":"async","label":"7b. Publish (outbox)"},
+    {"from":"cdb","to":"cat","back":true,"label":"6. Parts + source,\nedition, page"},
+    {"from":"cached","to":"ask","label":"11b. Not found"},
+    {"from":"end","to":"offers","color":"none"},
+    {"from":"cat","to":"cdb","label":"5. Query"},
+    {"from":"ask","to":"fail","label":"14. Error or\nquota used up"},
+    {"from":"end","to":"kStream","back":true,"label":"17c. Links,\nor a notice"},
+    {"from":"offers","to":"mdb","color":"none"},
+    {"from":"ask","to":"keep","label":"14. Pages"},
+    {"from":"end","to":"offers","kind":"async","label":"17b. Publish\n(outbox)"},
+    {"from":"tavily","to":"ask","back":true,"label":"13. Product pages,\nor error"},
+    {"from":"kCat","to":"cat","label":"4. Search"},
+    {"from":"s","to":"u","back":true,"label":"9a. Parts\n19. Links or notice"},
+    {"from":"redis","to":"cached","back":true,"label":"10b. Links,\nif kept"},
+    {"from":"kStream","to":"s","back":true,"label":"18. Links,\nor a notice"},
+    {"from":"found","to":"cached","kind":"async","back":true,"label":"8b."},
+    {"from":"keep","to":"end","label":"16. completed\nor partial"},
+    {"from":"kStream","to":"cached","color":"none"},
+    {"from":"offers","to":"redis","color":"none"},
+    {"from":"end","to":"mdb","label":"17a. Save offers\nand status"},
+    {"from":"u","to":"s","label":"1. Search"},
+    {"from":"ask","to":"tavily","label":"12. Codes only"},
+    {"from":"cat","to":"kCat","back":true,"label":"7a. Parts with evidence\nand search id"},
+    {"from":"s","to":"kCat","label":"2. Vehicle and part\n(a visitor's vehicle\nis not saved)"},
+    {"from":"offers","to":"cdb","color":"none"},
+    {"from":"cat","to":"found","color":"none"},
+    {"from":"kStream","to":"end","label":"11a."}
+  ]
+}

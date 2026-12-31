@@ -1,0 +1,198 @@
+{
+  "type": "er",
+  "title": "Vehicle Service — Entity Relationship (encrypted = with the user's key)",
+  "nodes": [
+    {
+      "id": "vehicle_variant_copy",
+      "kind": "entity",
+      "label": "vehicle_variant_copy",
+      "color": "gray",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "make",
+          "type": "text"
+        },
+        {
+          "name": "model",
+          "type": "text"
+        },
+        {
+          "name": "year",
+          "type": "integer"
+        },
+        {
+          "name": "engine",
+          "type": "text null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "user_vehicles",
+      "kind": "entity",
+      "label": "user_vehicles",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "user_ref",
+          "type": "uuid"
+        },
+        {
+          "key": "FK",
+          "name": "vehicle_variant_id",
+          "type": "uuid"
+        },
+        {
+          "name": "nickname",
+          "type": "encrypted null"
+        },
+        {
+          "name": "vin",
+          "type": "encrypted null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "user_keys",
+      "kind": "entity",
+      "label": "user_keys",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": "UK",
+          "name": "user_ref",
+          "type": "uuid"
+        },
+        {
+          "name": "wrapped_key",
+          "type": "bytea null"
+        },
+        {
+          "name": "master_key_version",
+          "type": "integer"
+        },
+        {
+          "name": "destroyed_at",
+          "type": "timestamptz null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "outbox_messages",
+      "kind": "entity",
+      "label": "outbox_messages",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "event_type",
+          "type": "text"
+        },
+        {
+          "name": "payload",
+          "type": "jsonb"
+        },
+        {
+          "name": "published_at",
+          "type": "timestamptz null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "processed_events",
+      "kind": "entity",
+      "label": "processed_events",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "event_id",
+          "type": "uuid"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "vehicle_variant_copy",
+      "to": "user_vehicles",
+      "label": "describes",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    }
+  ]
+}

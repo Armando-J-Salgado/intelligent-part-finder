@@ -1,0 +1,46 @@
+{
+  "type": "flow",
+  "title": "Account deletion: the person is forgotten, the rows stay unreadable",
+  "nodes": [
+    { "id": "user", "kind": "lane", "label": "User", "children": [
+      {"id":"u","kind":"io","color":"white","label":"Delete the account, confirming with the password"} ] },
+    { "id": "site", "kind": "lane", "label": "Site", "children": [
+      {"id":"s","kind":"process","color":"green","label":"Account settings"} ] },
+    { "id": "gateway", "kind": "lane", "label": "Gateway (Kong)", "children": [
+      {"id":"k","kind":"process","color":"yellow","label":"Check the access token by itself, without calling Identity"} ] },
+    { "id": "services", "kind": "lane", "label": "Services", "children": [
+      {"id":"forget","kind":"process","color":"red","label":"Identity: in one transaction, destroy the user's key, clear email_lookup, revoke the sessions, save the event (outbox)"},
+      {"id":"lib","kind":"process","color":"blue","label":"Library: destroy its own key of that user; its rows stay, unreadable"},
+      {"id":"veh","kind":"process","color":"blue","label":"Vehicle: destroy its own key of that user; its rows stay, unreadable"},
+      {"id":"match","kind":"decision","color":"yellow","label":"Identity: does the password match?"},
+      {"id":"ai","kind":"process","color":"blue","label":"AI: destroy its own key of that user; its rows stay, unreadable"} ] },
+    { "id": "broker", "kind": "lane", "label": "Broker (RabbitMQ)", "children": [
+      {"id":"forgotten","kind":"document","color":"purple","label":"identity.user.forgotten.v1\n(identifier only)"},
+      {"id":"kept","kind":"process","color":"white","label":"If a service is stopped, the event waits here until it returns"} ] },
+    { "id": "data", "kind": "lane", "label": "Data", "children": [
+      {"id":"db","kind":"datastore","color":"orange","label":"Identity database\n(users, user keys, sessions, outbox)"} ] }
+  ],
+  "edges": [
+    {"from":"forget","to":"forgotten","kind":"async","label":"10. Publish\n(outbox)"},
+    {"from":"match","to":"forget","label":"5b. Yes"},
+    {"from":"match","to":"db","label":"4. Read password\nhash, decrypt it with\nthe user's key"},
+    {"from":"forget","to":"db","label":"6. Destroy key,\nclear email_lookup,\nrevoke sessions,\nsave event"},
+    {"from":"match","to":"k","back":true,"label":"5a. No:\n\"Password does\nnot match\""},
+    {"from":"s","to":"k","color":"none"},
+    {"from":"ai","to":"veh","color":"none"},
+    {"from":"ai","to":"forget","color":"none"},
+    {"from":"forget","to":"k","back":true,"label":"7. Account deleted"},
+    {"from":"k","to":"match","color":"none"},
+    {"from":"forgotten","to":"db","color":"none"},
+    {"from":"ai","to":"kept","color":"none"},
+    {"from":"k","to":"s","back":true,"label":"8. Deleted, or\nwrong password"},
+    {"from":"s","to":"u","back":true,"label":"9. Result"},
+    {"from":"forgotten","to":"veh","kind":"async","back":true,"label":"11."},
+    {"from":"lib","to":"ai","color":"none"},
+    {"from":"s","to":"k","label":"2. Password +\naccess token"},
+    {"from":"k","to":"match","label":"3. Request"},
+    {"from":"u","to":"s","label":"1. Delete account\n+ password"},
+    {"from":"forgotten","to":"ai","kind":"async","back":true,"label":"11."},
+    {"from":"forgotten","to":"lib","kind":"async","back":true,"label":"11."}
+  ]
+}

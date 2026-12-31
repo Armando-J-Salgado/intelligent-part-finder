@@ -1,0 +1,329 @@
+{
+  "type": "c4",
+  "title": "Kardo: Identity service components",
+  "direction": "DOWN",
+  "nodes": [
+    {
+      "id": "kong",
+      "kind": "container",
+      "label": "Kong gateway",
+      "tech": "Kong",
+      "description": "Routes requests"
+    },
+    {
+      "id": "rabbit",
+      "kind": "container",
+      "label": "RabbitMQ",
+      "tech": "RabbitMQ",
+      "description": "Events"
+    },
+    {
+      "id": "service",
+      "kind": "boundary",
+      "label": "Identity service",
+      "children": [
+        {
+          "id": "registrationFeature",
+          "kind": "boundary",
+          "label": "Feature:\nregistration",
+          "children": [
+            {
+              "id": "registrationController",
+              "kind": "component",
+              "label": "Registration controller",
+              "tech": "NestJS controller",
+              "description": "New accounts"
+            },
+            {
+              "id": "register",
+              "kind": "component",
+              "label": "Register user",
+              "tech": "Use case",
+              "description": "One account per email"
+            }
+          ]
+        },
+        {
+          "id": "sessionsFeature",
+          "kind": "boundary",
+          "label": "Feature:\nsessions",
+          "children": [
+            {
+              "id": "sessionsController",
+              "kind": "component",
+              "label": "Sessions controller",
+              "tech": "NestJS controller",
+              "description": "Log in, log out and renew"
+            },
+            {
+              "id": "sessions",
+              "kind": "component",
+              "label": "Manage sessions",
+              "tech": "Use case",
+              "description": "Issues and revokes tokens"
+            }
+          ]
+        },
+        {
+          "id": "recoveryFeature",
+          "kind": "boundary-top",
+          "label": "Feature:\npassword recovery",
+          "children": [
+            {
+              "id": "recoveryController",
+              "kind": "component",
+              "label": "Recovery controller",
+              "tech": "NestJS controller",
+              "description": "Forgotten passwords"
+            },
+            {
+              "id": "recover",
+              "kind": "component",
+              "label": "Recover password",
+              "tech": "Use case",
+              "description": "Sends a link, sets the new password"
+            }
+          ]
+        },
+        {
+          "id": "profileFeature",
+          "kind": "boundary",
+          "label": "Feature:\nprofile",
+          "children": [
+            {
+              "id": "profileController",
+              "kind": "component",
+              "label": "Profile controller",
+              "tech": "NestJS controller",
+              "description": "The user's own data"
+            },
+            {
+              "id": "profile",
+              "kind": "component",
+              "label": "Edit profile",
+              "tech": "Use case",
+              "description": "Name, password and email"
+            }
+          ]
+        },
+        {
+          "id": "deletionFeature",
+          "kind": "boundary-top",
+          "label": "Feature:\naccount deletion",
+          "children": [
+            {
+              "id": "deletionController",
+              "kind": "component",
+              "label": "Account deletion controller",
+              "tech": "NestJS controller",
+              "description": "Confirmed with the password"
+            },
+            {
+              "id": "delete",
+              "kind": "component",
+              "label": "Delete account",
+              "tech": "Use case",
+              "description": "Destroys the key and revokes the sessions"
+            },
+            {
+              "id": "publisher",
+              "kind": "component",
+              "label": "Outbox publisher",
+              "tech": "Event publisher",
+              "description": "Sends pending events"
+            }
+          ]
+        },
+        {
+          "id": "core",
+          "kind": "boundary",
+          "label": "Core",
+          "children": [
+            {
+              "id": "hasher",
+              "kind": "component",
+              "label": "Password hasher",
+              "tech": "Argon2id",
+              "description": "Hashes and checks passwords"
+            },
+            {
+              "id": "repository",
+              "kind": "component",
+              "label": "User repository",
+              "tech": "Repository",
+              "description": "Users, sessions, tokens and outbox"
+            },
+            {
+              "id": "cipher",
+              "kind": "component",
+              "label": "Personal data cipher",
+              "tech": "Encryption",
+              "description": "One key per user, wrapped with the master key of the service"
+            },
+            {
+              "id": "emailSender",
+              "kind": "component",
+              "label": "EmailSender",
+              "tech": "Interface",
+              "description": "Contract for account emails"
+            },
+            {
+              "id": "smtp",
+              "kind": "component",
+              "label": "SMTP adapter",
+              "tech": "Adapter",
+              "description": "Delivers through an email server"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "kind": "database",
+      "label": "Identity database",
+      "tech": "PostgreSQL",
+      "description": "Users, sessions and user keys"
+    },
+    {
+      "id": "email",
+      "kind": "system",
+      "label": "Email server",
+      "description": "Delivers account emails",
+      "external": true
+    }
+  ],
+  "edges": [
+    {
+      "from": "kong",
+      "to": "registrationController",
+      "label": "[HTTP]"
+    },
+    {
+      "from": "kong",
+      "to": "sessionsController"
+    },
+    {
+      "from": "kong",
+      "to": "recoveryController"
+    },
+    {
+      "from": "kong",
+      "to": "profileController"
+    },
+    {
+      "from": "kong",
+      "to": "deletionController"
+    },
+    {
+      "from": "registrationController",
+      "to": "register"
+    },
+    {
+      "from": "sessionsController",
+      "to": "sessions"
+    },
+    {
+      "from": "recoveryController",
+      "to": "recover"
+    },
+    {
+      "from": "profileController",
+      "to": "profile"
+    },
+    {
+      "from": "deletionController",
+      "to": "delete"
+    },
+    {
+      "from": "register",
+      "to": "hasher"
+    },
+    {
+      "from": "register",
+      "to": "repository"
+    },
+    {
+      "from": "sessions",
+      "to": "hasher"
+    },
+    {
+      "from": "sessions",
+      "to": "repository"
+    },
+    {
+      "from": "recover",
+      "to": "emailSender"
+    },
+    {
+      "from": "smtp",
+      "to": "emailSender",
+      "kind": "realization"
+    },
+    {
+      "from": "recover",
+      "to": "hasher"
+    },
+    {
+      "from": "recover",
+      "to": "repository"
+    },
+    {
+      "from": "profile",
+      "to": "hasher"
+    },
+    {
+      "from": "profile",
+      "to": "emailSender"
+    },
+    {
+      "from": "profile",
+      "to": "repository"
+    },
+    {
+      "from": "delete",
+      "to": "hasher"
+    },
+    {
+      "from": "delete",
+      "to": "repository"
+    },
+    {
+      "from": "delete",
+      "to": "cipher",
+      "label": "Destroys the key"
+    },
+    {
+      "from": "repository",
+      "to": "cipher",
+      "label": "Encrypts"
+    },
+    {
+      "from": "smtp",
+      "to": "email",
+      "label": "Account emails\n[SMTP]"
+    },
+    {
+      "from": "repository",
+      "to": "db",
+      "label": "[SQL]"
+    },
+    {
+      "from": "cipher",
+      "to": "db",
+      "label": "User keys [SQL]"
+    },
+    {
+      "from": "publisher",
+      "to": "db",
+      "label": "Reads the outbox"
+    },
+    {
+      "from": "publisher",
+      "to": "rabbit",
+      "kind": "async",
+      "back": true,
+      "label": "identity.user.forgotten.v1"
+    }
+  ]
+}

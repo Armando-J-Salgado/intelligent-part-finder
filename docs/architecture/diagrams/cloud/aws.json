@@ -1,0 +1,328 @@
+{
+  "type": "aws",
+  "title": "Hypothetical AWS deployment",
+  "nodes": [
+    {
+      "id": "users",
+      "kind": "icon",
+      "icon": "Users",
+      "label": "Users"
+    },
+    {
+      "id": "cloud",
+      "kind": "aws-cloud",
+      "label": "AWS Cloud",
+      "children": [
+        {
+          "id": "dns",
+          "kind": "icon",
+          "icon": "AmazonRoute53",
+          "label": "Route 53",
+          "description": "Finds the address of the site"
+        },
+        {
+          "id": "waf",
+          "kind": "icon",
+          "icon": "AWSWAF",
+          "label": "AWS WAF",
+          "description": "Inspects each request"
+        },
+        {
+          "id": "cdn",
+          "kind": "icon",
+          "icon": "AmazonCloudFront",
+          "label": "CloudFront",
+          "description": "Content delivery"
+        },
+        {
+          "id": "region",
+          "kind": "region",
+          "label": "Region",
+          "children": [
+            {
+              "id": "vpc",
+              "kind": "vpc",
+              "label": "VPC",
+              "children": [
+                {
+                  "id": "igw",
+                  "kind": "icon",
+                  "icon": "AmazonVPCInternetGateway",
+                  "label": "Internet Gateway"
+                },
+                {
+                  "id": "azA",
+                  "kind": "az",
+                  "label": "Availability Zone A",
+                  "children": [
+                    {
+                      "id": "publicA",
+                      "kind": "public-subnet",
+                      "label": "Public subnet",
+                      "children": [
+                        {
+                          "id": "albA",
+                          "kind": "icon",
+                          "icon": "ElasticLoadBalancingApplicationLoadBalancer",
+                          "label": "Application Load Balancer",
+                          "description": "One balancer, a node in each zone"
+                        },
+                        {
+                          "id": "natA",
+                          "kind": "icon",
+                          "icon": "AmazonVPCNATGateway",
+                          "label": "NAT Gateway"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "appA",
+                      "kind": "private-subnet",
+                      "label": "Private subnet: application",
+                      "children": [
+                        {
+                          "id": "eksA",
+                          "kind": "icon",
+                          "icon": "AmazonElasticKubernetesService",
+                          "label": "Amazon EKS",
+                          "description": "Kong, six services and the site"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "dataA",
+                      "kind": "private-subnet",
+                      "label": "Private subnet: data",
+                      "children": [
+                        {
+                          "id": "rdsA",
+                          "kind": "icon",
+                          "icon": "AmazonRDS",
+                          "label": "RDS for PostgreSQL",
+                          "description": "Primary for both zones, one database per service"
+                        },
+                        {
+                          "id": "cacheA",
+                          "kind": "icon",
+                          "icon": "AmazonElastiCache",
+                          "label": "ElastiCache for Redis",
+                          "description": "Primary for both zones"
+                        },
+                        {
+                          "id": "mqA",
+                          "kind": "icon",
+                          "icon": "AmazonMQ",
+                          "label": "Amazon MQ for RabbitMQ",
+                          "description": "Broker cluster node"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "azB",
+                  "kind": "az",
+                  "label": "Availability Zone B",
+                  "children": [
+                    {
+                      "id": "publicB",
+                      "kind": "public-subnet",
+                      "label": "Public subnet",
+                      "children": [
+                        {
+                          "id": "albB",
+                          "kind": "icon",
+                          "icon": "ElasticLoadBalancingApplicationLoadBalancer",
+                          "label": "Application Load Balancer",
+                          "description": "One balancer, a node in each zone"
+                        },
+                        {
+                          "id": "natB",
+                          "kind": "icon",
+                          "icon": "AmazonVPCNATGateway",
+                          "label": "NAT Gateway"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "appB",
+                      "kind": "private-subnet",
+                      "label": "Private subnet: application",
+                      "children": [
+                        {
+                          "id": "eksB",
+                          "kind": "icon",
+                          "icon": "AmazonElasticKubernetesService",
+                          "label": "Amazon EKS",
+                          "description": "Kong, six services and the site"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "dataB",
+                      "kind": "private-subnet",
+                      "label": "Private subnet: data",
+                      "children": [
+                        {
+                          "id": "rdsB",
+                          "kind": "icon",
+                          "icon": "AmazonRDS",
+                          "label": "RDS for PostgreSQL",
+                          "description": "Standby, synchronous copy of zone A"
+                        },
+                        {
+                          "id": "cacheB",
+                          "kind": "icon",
+                          "icon": "AmazonElastiCache",
+                          "label": "ElastiCache for Redis",
+                          "description": "Replica of zone A"
+                        },
+                        {
+                          "id": "mqB",
+                          "kind": "icon",
+                          "icon": "AmazonMQ",
+                          "label": "Amazon MQ for RabbitMQ",
+                          "description": "Broker cluster node"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "regional",
+              "kind": "group",
+              "label": "Regional services for EKS",
+              "children": [
+                {
+                  "id": "s3",
+                  "kind": "icon",
+                  "icon": "AmazonSimpleStorageService",
+                  "label": "Amazon S3",
+                  "description": "Catalog PDFs"
+                },
+                {
+                  "id": "ses",
+                  "kind": "icon",
+                  "icon": "AmazonSimpleEmailService",
+                  "label": "Amazon SES",
+                  "description": "Account emails"
+                },
+                {
+                  "id": "secrets",
+                  "kind": "icon",
+                  "icon": "AWSSecretsManager",
+                  "label": "Secrets Manager",
+                  "description": "Keys and passwords"
+                },
+                {
+                  "id": "ecr",
+                  "kind": "icon",
+                  "icon": "AmazonElasticContainerRegistry",
+                  "label": "Amazon ECR",
+                  "description": "Container images"
+                },
+                {
+                  "id": "logs",
+                  "kind": "icon",
+                  "icon": "AmazonCloudWatch",
+                  "label": "CloudWatch",
+                  "description": "Logs and metrics"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "apis",
+      "kind": "icon",
+      "icon": "Internet",
+      "label": "External APIs",
+      "description": "NHTSA, Tavily and Gemini"
+    }
+  ],
+  "edges": [
+    {
+      "from": "users",
+      "to": "dns",
+      "label": "DNS"
+    },
+    {
+      "from": "dns",
+      "to": "waf",
+      "label": "HTTPS"
+    },
+    {
+      "from": "waf",
+      "to": "cdn",
+      "label": "HTTPS"
+    },
+    {
+      "from": "cdn",
+      "to": "igw",
+      "label": "HTTPS"
+    },
+    {
+      "from": "igw",
+      "to": "albA"
+    },
+    {
+      "from": "igw",
+      "to": "albB"
+    },
+    {
+      "from": "albA",
+      "to": "eksA"
+    },
+    {
+      "from": "albB",
+      "to": "eksB"
+    },
+    {
+      "from": "eksA",
+      "to": "rdsA",
+      "label": "SQL"
+    },
+    {
+      "from": "eksA",
+      "to": "cacheA"
+    },
+    {
+      "from": "eksA",
+      "to": "mqA",
+      "label": "AMQP"
+    },
+    {
+      "from": "eksB",
+      "to": "mqB",
+      "label": "AMQP"
+    },
+    {
+      "from": "eksA",
+      "to": "regional"
+    },
+    {
+      "from": "eksA",
+      "to": "natA",
+      "back": true
+    },
+    {
+      "from": "eksB",
+      "to": "natB",
+      "back": true
+    },
+    {
+      "from": "natA",
+      "to": "apis",
+      "label": "Outbound"
+    },
+    {
+      "from": "natB",
+      "to": "apis"
+    }
+  ],
+  "direction": "RIGHT"
+}

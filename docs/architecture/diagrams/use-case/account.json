@@ -1,0 +1,124 @@
+{
+  "type": "usecase",
+  "title": "Kardo: account and vehicle use cases",
+  "nodes": [
+    {
+      "id": "visitor",
+      "kind": "actor",
+      "label": "Visitor"
+    },
+    {
+      "id": "registered",
+      "kind": "actor",
+      "label": "Registered\nuser"
+    },
+    {
+      "id": "kardo",
+      "kind": "subject",
+      "label": "Kardo",
+      "children": [
+        {
+          "id": "register",
+          "kind": "usecase",
+          "label": "Register with email"
+        },
+        {
+          "id": "login",
+          "kind": "usecase",
+          "label": "Log in"
+        },
+        {
+          "id": "recover",
+          "kind": "usecase",
+          "label": "Recover password"
+        },
+        {
+          "id": "logout",
+          "kind": "usecase",
+          "label": "Log out"
+        },
+        {
+          "id": "change",
+          "kind": "usecase",
+          "label": "Change password"
+        },
+        {
+          "id": "profile",
+          "kind": "usecase",
+          "label": "Edit profile"
+        },
+        {
+          "id": "changeEmail",
+          "kind": "usecase",
+          "label": "Change email"
+        },
+        {
+          "id": "vehicles",
+          "kind": "usecase",
+          "label": "Manage vehicles"
+        },
+        {
+          "id": "forget",
+          "kind": "usecase",
+          "label": "Delete my account and be forgotten"
+        }
+      ]
+    },
+    {
+      "id": "email",
+      "kind": "external",
+      "label": "Email server"
+    }
+  ],
+  "edges": [
+    {
+      "from": "registered",
+      "to": "visitor",
+      "kind": "generalization"
+    },
+    {
+      "from": "visitor",
+      "to": "register"
+    },
+    {
+      "from": "visitor",
+      "to": "login"
+    },
+    {
+      "from": "visitor",
+      "to": "recover"
+    },
+    {
+      "from": "registered",
+      "to": "logout"
+    },
+    {
+      "from": "registered",
+      "to": "change"
+    },
+    {
+      "from": "registered",
+      "to": "profile"
+    },
+    {
+      "from": "registered",
+      "to": "changeEmail"
+    },
+    {
+      "from": "registered",
+      "to": "vehicles"
+    },
+    {
+      "from": "registered",
+      "to": "forget"
+    },
+    {
+      "from": "recover",
+      "to": "email"
+    },
+    {
+      "from": "changeEmail",
+      "to": "email"
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "type": "c4",
+  "title": "Kardo: Vehicle service components",
+  "direction": "DOWN",
+  "nodes": [
+    {
+      "id": "kong",
+      "kind": "container",
+      "label": "Kong gateway",
+      "tech": "Kong",
+      "description": "Routes requests"
+    },
+    {
+      "id": "rabbit",
+      "kind": "container",
+      "label": "RabbitMQ",
+      "tech": "RabbitMQ",
+      "description": "Events"
+    },
+    {
+      "id": "service",
+      "kind": "boundary",
+      "label": "Vehicle service",
+      "children": [
+        {
+          "id": "managementFeature",
+          "kind": "boundary",
+          "label": "Feature: vehicle\nmanagement",
+          "children": [
+            {
+              "id": "vehiclesController",
+              "kind": "component",
+              "label": "Vehicles controller",
+              "tech": "NestJS controller",
+              "description": "Add, edit and delete"
+            },
+            {
+              "id": "manage",
+              "kind": "component",
+              "label": "Manage vehicles",
+              "tech": "Use case",
+              "description": "Keeps the user's vehicles and their events"
+            },
+            {
+              "id": "publisher",
+              "kind": "component",
+              "label": "Outbox publisher",
+              "tech": "Event publisher",
+              "description": "Sends pending events"
+            }
+          ]
+        },
+        {
+          "id": "optionsFeature",
+          "kind": "boundary",
+          "label": "Feature:\nvehicle options",
+          "children": [
+            {
+              "id": "optionsController",
+              "kind": "component",
+              "label": "Options controller",
+              "tech": "NestJS controller",
+              "description": "Makes, models, years and engines"
+            },
+            {
+              "id": "options",
+              "kind": "component",
+              "label": "Read vehicle options",
+              "tech": "Use case",
+              "description": "Reads the variant copy"
+            }
+          ]
+        },
+        {
+          "id": "syncFeature",
+          "kind": "boundary",
+          "label": "Feature:\nvariant sync",
+          "children": [
+            {
+              "id": "variantConsumer",
+              "kind": "component",
+              "label": "Variant consumer",
+              "tech": "Event consumer",
+              "description": "Published variants"
+            },
+            {
+              "id": "sync",
+              "kind": "component",
+              "label": "Update variant copy",
+              "tech": "Use case",
+              "description": "Keeps the variants that exist"
+            }
+          ]
+        },
+        {
+          "id": "forgettingFeature",
+          "kind": "boundary",
+          "label": "Feature:\nuser forgetting",
+          "children": [
+            {
+              "id": "forgottenConsumer",
+              "kind": "component",
+              "label": "User forgotten consumer",
+              "tech": "Event consumer",
+              "description": "A person asked to be forgotten"
+            },
+            {
+              "id": "forget",
+              "kind": "component",
+              "label": "Forget user",
+              "tech": "Use case",
+              "description": "Destroys that user's key"
+            }
+          ]
+        },
+        {
+          "id": "core",
+          "kind": "boundary",
+          "label": "Core",
+          "children": [
+            {
+              "id": "repository",
+              "kind": "component",
+              "label": "Vehicle repository",
+              "tech": "Repository",
+              "description": "User vehicles, variant copy and outbox"
+            },
+            {
+              "id": "cipher",
+              "kind": "component",
+              "label": "Personal data cipher",
+              "tech": "Encryption",
+              "description": "One key per user, wrapped with the master key of the service"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "kind": "database",
+      "label": "Vehicle database",
+      "tech": "PostgreSQL",
+      "description": "User vehicles, variant copy and user keys"
+    }
+  ],
+  "edges": [
+    {
+      "from": "kong",
+      "to": "vehiclesController",
+      "label": "[HTTP]"
+    },
+    {
+      "from": "kong",
+      "to": "optionsController",
+      "label": "[HTTP]"
+    },
+    {
+      "from": "rabbit",
+      "to": "variantConsumer",
+      "kind": "async",
+      "label": "catalog.vehicle-variant.published.v1"
+    },
+    {
+      "from": "rabbit",
+      "to": "forgottenConsumer",
+      "kind": "async",
+      "label": "identity.user.forgotten.v1"
+    },
+    {
+      "from": "vehiclesController",
+      "to": "manage"
+    },
+    {
+      "from": "optionsController",
+      "to": "options"
+    },
+    {
+      "from": "variantConsumer",
+      "to": "sync"
+    },
+    {
+      "from": "forgottenConsumer",
+      "to": "forget"
+    },
+    {
+      "from": "manage",
+      "to": "repository"
+    },
+    {
+      "from": "options",
+      "to": "repository"
+    },
+    {
+      "from": "sync",
+      "to": "repository"
+    },
+    {
+      "from": "forget",
+      "to": "cipher",
+      "label": "Destroys the key"
+    },
+    {
+      "from": "repository",
+      "to": "cipher",
+      "label": "Encrypts"
+    },
+    {
+      "from": "repository",
+      "to": "db",
+      "label": "[SQL]"
+    },
+    {
+      "from": "cipher",
+      "to": "db",
+      "label": "User keys [SQL]"
+    },
+    {
+      "from": "publisher",
+      "to": "db",
+      "label": "Reads the outbox"
+    },
+    {
+      "from": "publisher",
+      "to": "rabbit",
+      "kind": "async",
+      "back": true,
+      "label": "vehicle.vehicle.created.v1\nvehicle.vehicle.updated.v1\nvehicle.vehicle.deleted.v1"
+    }
+  ]
+}

@@ -1,0 +1,373 @@
+{
+  "type": "c4",
+  "title": "Kardo: containers",
+  "direction": "RIGHT",
+  "nodes": [
+    {
+      "id": "user",
+      "kind": "person",
+      "label": "User",
+      "description": "Looks for parts for a car"
+    },
+    {
+      "id": "site",
+      "kind": "container",
+      "label": "Site",
+      "tech": "Next.js",
+      "description": "Web interface, in Spanish"
+    },
+    {
+      "id": "amazon",
+      "kind": "system",
+      "external": true,
+      "label": "Amazon",
+      "description": "Online shop, opened by the user"
+    },
+    {
+      "id": "kong",
+      "kind": "container",
+      "label": "Kong gateway",
+      "tech": "Kong",
+      "description": "Routes requests, checks tokens and limits them by address"
+    },
+    {
+      "id": "team",
+      "kind": "person",
+      "label": "Team member",
+      "description": "Imports parts catalogs"
+    },
+    {
+      "id": "identityBox",
+      "kind": "boundary",
+      "label": "Identity",
+      "children": [
+        {
+          "id": "identity",
+          "kind": "container",
+          "label": "Identity service",
+          "tech": "NestJS",
+          "description": "Accounts, sessions and password recovery"
+        },
+        {
+          "id": "identityDb",
+          "kind": "database",
+          "label": "Identity database",
+          "tech": "PostgreSQL",
+          "description": "Users and sessions"
+        }
+      ]
+    },
+    {
+      "id": "vehicleBox",
+      "kind": "boundary",
+      "label": "Vehicle",
+      "children": [
+        {
+          "id": "vehicle",
+          "kind": "container",
+          "label": "Vehicle service",
+          "tech": "NestJS",
+          "description": "The user's vehicles"
+        },
+        {
+          "id": "vehicleDb",
+          "kind": "database",
+          "label": "Vehicle database",
+          "tech": "PostgreSQL",
+          "description": "User vehicles and variant copy"
+        }
+      ]
+    },
+    {
+      "id": "libraryBox",
+      "kind": "boundary",
+      "label": "Library",
+      "children": [
+        {
+          "id": "library",
+          "kind": "container",
+          "label": "Library service",
+          "tech": "NestJS",
+          "description": "Saved parts"
+        },
+        {
+          "id": "libraryDb",
+          "kind": "database",
+          "label": "Library database",
+          "tech": "PostgreSQL",
+          "description": "Saved parts and copies"
+        }
+      ]
+    },
+    {
+      "id": "aiBox",
+      "kind": "boundary",
+      "label": "AI",
+      "children": [
+        {
+          "id": "ai",
+          "kind": "container",
+          "label": "AI service",
+          "tech": "NestJS",
+          "description": "The Kardo agent and its conversations"
+        },
+        {
+          "id": "aiDb",
+          "kind": "database",
+          "label": "AI database",
+          "tech": "PostgreSQL",
+          "description": "Conversations and vehicle copy"
+        }
+      ]
+    },
+    {
+      "id": "marketplaceBox",
+      "kind": "boundary",
+      "label": "Marketplace",
+      "children": [
+        {
+          "id": "marketplace",
+          "kind": "container",
+          "label": "Marketplace service",
+          "tech": "NestJS",
+          "description": "Shop links for part codes"
+        },
+        {
+          "id": "marketplaceDb",
+          "kind": "database",
+          "label": "Marketplace database",
+          "tech": "PostgreSQL",
+          "description": "Searches, links and provider usage"
+        }
+      ]
+    },
+    {
+      "id": "catalogBox",
+      "kind": "boundary",
+      "label": "Catalog",
+      "children": [
+        {
+          "id": "catalog",
+          "kind": "container",
+          "label": "Catalog service",
+          "tech": "NestJS",
+          "description": "Parts, compatibility and equivalences"
+        },
+        {
+          "id": "catalogDb",
+          "kind": "database",
+          "label": "Catalog database",
+          "tech": "PostgreSQL",
+          "description": "Parts, fitments and sources"
+        }
+      ]
+    },
+    {
+      "id": "email",
+      "kind": "system",
+      "external": true,
+      "label": "Email server",
+      "description": "Delivers account emails"
+    },
+    {
+      "id": "rabbit",
+      "kind": "container",
+      "label": "RabbitMQ",
+      "tech": "RabbitMQ",
+      "description": "The only channel between services"
+    },
+    {
+      "id": "gemini",
+      "kind": "system",
+      "external": true,
+      "label": "Gemini",
+      "description": "Language and embedding models"
+    },
+    {
+      "id": "redis",
+      "kind": "database",
+      "label": "Redis",
+      "tech": "Redis",
+      "description": "Request counters and links kept for 24 hours"
+    },
+    {
+      "id": "tavily",
+      "kind": "system",
+      "external": true,
+      "label": "Tavily",
+      "description": "Web search, limited to amazon.com"
+    },
+    {
+      "id": "minio",
+      "kind": "database",
+      "label": "MinIO",
+      "tech": "Object storage",
+      "description": "Catalog PDFs"
+    },
+    {
+      "id": "nhtsa",
+      "kind": "system",
+      "external": true,
+      "label": "NHTSA",
+      "description": "Public vehicle data"
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "site",
+      "label": "Uses\n[HTTPS]"
+    },
+    {
+      "from": "site",
+      "to": "kong",
+      "label": "Calls the API\n[JSON/HTTPS]"
+    },
+    {
+      "from": "kong",
+      "to": "identity",
+      "label": "[HTTP]"
+    },
+    {
+      "from": "kong",
+      "to": "vehicle",
+      "label": "[HTTP]"
+    },
+    {
+      "from": "kong",
+      "to": "library",
+      "label": "[HTTP]"
+    },
+    {
+      "from": "kong",
+      "to": "ai",
+      "label": "[HTTP]"
+    },
+    {
+      "from": "kong",
+      "to": "marketplace",
+      "label": "[HTTP]"
+    },
+    {
+      "from": "kong",
+      "to": "catalog",
+      "label": "[HTTP]"
+    },
+    {
+      "from": "identity",
+      "to": "identityDb",
+      "label": "[SQL]"
+    },
+    {
+      "from": "vehicle",
+      "to": "vehicleDb",
+      "label": "[SQL]"
+    },
+    {
+      "from": "catalog",
+      "to": "catalogDb",
+      "label": "[SQL]"
+    },
+    {
+      "from": "marketplace",
+      "to": "marketplaceDb",
+      "label": "[SQL]"
+    },
+    {
+      "from": "ai",
+      "to": "aiDb",
+      "label": "[SQL]"
+    },
+    {
+      "from": "library",
+      "to": "libraryDb",
+      "label": "[SQL]"
+    },
+    {
+      "from": "identity",
+      "to": "rabbit",
+      "kind": "async",
+      "label": "publishes\nevents"
+    },
+    {
+      "from": "vehicle",
+      "to": "rabbit",
+      "kind": "async",
+      "label": "publishes /\nconsumes events"
+    },
+    {
+      "from": "catalog",
+      "to": "rabbit",
+      "kind": "async",
+      "label": "publishes /\nconsumes events"
+    },
+    {
+      "from": "marketplace",
+      "to": "rabbit",
+      "kind": "async",
+      "label": "publishes /\nconsumes events"
+    },
+    {
+      "from": "ai",
+      "to": "rabbit",
+      "kind": "async",
+      "label": "publishes /\nconsumes events"
+    },
+    {
+      "from": "library",
+      "to": "rabbit",
+      "kind": "async",
+      "label": "consumes\nevents"
+    },
+    {
+      "from": "kong",
+      "to": "redis",
+      "label": "Counts requests"
+    },
+    {
+      "from": "marketplace",
+      "to": "redis",
+      "label": "Keeps links"
+    },
+    {
+      "from": "catalog",
+      "to": "minio",
+      "label": "Stores PDFs"
+    },
+    {
+      "from": "team",
+      "to": "catalog",
+      "label": "Runs the import\n[script]"
+    },
+    {
+      "from": "identity",
+      "to": "email",
+      "label": "Sends emails\n[SMTP]"
+    },
+    {
+      "from": "catalog",
+      "to": "nhtsa",
+      "label": "Gets vehicles\n[HTTPS]"
+    },
+    {
+      "from": "marketplace",
+      "to": "tavily",
+      "label": "Part codes\n[HTTPS]"
+    },
+    {
+      "from": "ai",
+      "to": "gemini",
+      "label": "Text and vehicle data\n[HTTPS]"
+    },
+    {
+      "from": "user",
+      "to": "amazon",
+      "label": "Opens a shop link\n[HTTPS]"
+    },
+    {
+      "from": "catalog",
+      "to": "gemini",
+      "label": "Part descriptions\n[HTTPS]"
+    }
+  ]
+}

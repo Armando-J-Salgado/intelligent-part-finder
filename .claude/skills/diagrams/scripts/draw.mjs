@@ -4,7 +4,7 @@ import { Resvg } from '@resvg/resvg-js';
 import ELK from 'elkjs/lib/elk.bundled.js';
 
 import { EDGE_KINDS, drawEdge, edgeLabelLines, edgeLabelSize } from './edges.mjs';
-import { CONTAINERS, SHAPES, containerTitleWidth, drawContainer } from './shapes.mjs';
+import { BAND_HEIGHT, CONTAINERS, SHAPES, containerTitleWidth, drawContainer } from './shapes.mjs';
 import { parseSpec } from './spec.mjs';
 import { escapeXml, measure, textLine } from './text.mjs';
 
@@ -33,7 +33,11 @@ const SPACING = {
   'elk.layered.spacing.edgeEdgeBetweenLayers': '18',
 };
 
-function toLayoutNode(node) {
+// En vertical, ELK gira el dibujo pero no el tamaño mínimo: se le entrega ya girado.
+const minimumSize = (width, height, direction) =>
+  ['DOWN', 'UP'].includes(direction) ? `(${height},${width})` : `(${width},${height})`;
+
+function toLayoutNode(node, direction) {
   if (!(node.kind in CONTAINERS)) {
     const { w, h } = SHAPES[node.kind].size(node);
     return { id: node.id, width: w, height: h, spec: node };
@@ -48,9 +52,9 @@ function toLayoutNode(node) {
         ? '[top=28,left=28,bottom=44,right=28]'
         : '[top=48,left=28,bottom=28,right=28]',
       'elk.nodeSize.constraints': 'MINIMUM_SIZE',
-      'elk.nodeSize.minimum': `(${containerTitleWidth(node)},80)`,
+      'elk.nodeSize.minimum': minimumSize(containerTitleWidth(node), 80, direction),
     },
-    children: node.children.map(toLayoutNode),
+    children: node.children.map(child => toLayoutNode(child, direction)),
   };
 }
 
@@ -71,13 +75,29 @@ function toLayoutEdge(edge, index) {
 
 const bounds = node => ({ x: node.x, y: node.y, w: node.width, h: node.height });
 
-function drawNodes(nodes) {
+// Tramos [desde, hasta] que las líneas visibles ocupan en la franja superior de un carril.
+function bandCrossings(b, layoutEdges, edges) {
+  const found = [];
+  layoutEdges.forEach(({ sections: [section] }, index) => {
+    if (edges[index].color === 'none') return;
+    const points = [section.startPoint, ...(section.bendPoints ?? []), section.endPoint];
+    points.slice(1).forEach((end, i) => {
+      const start = points[i];
+      const isInBand = Math.max(start.y, end.y) > b.y && Math.min(start.y, end.y) < b.y + BAND_HEIGHT;
+      if (isInBand) found.push([Math.min(start.x, end.x), Math.max(start.x, end.x)]);
+    });
+  });
+  return found;
+}
+
+function drawNodes(nodes, layoutEdges, edges) {
   let containers = '';
   let shapes = '';
   for (const node of nodes) {
     if (node.spec.kind in CONTAINERS) {
-      const inner = drawNodes(node.children);
-      containers += drawContainer(node.spec, bounds(node)) + inner.containers;
+      const inner = drawNodes(node.children, layoutEdges, edges);
+      const b = bounds(node);
+      containers += drawContainer(node.spec, b, bandCrossings(b, layoutEdges, edges)) + inner.containers;
       shapes += inner.shapes;
     } else {
       shapes += `<g>${SHAPES[node.spec.kind].draw(node.spec, bounds(node))}</g>`;
@@ -117,11 +137,11 @@ export async function toSvg(raw) {
   const layout = await new ELK().layout({
     id: 'root',
     layoutOptions: { ...LAYOUT, ...SPACING, 'elk.direction': spec.direction },
-    children: spec.nodes.map(toLayoutNode),
+    children: spec.nodes.map(node => toLayoutNode(node, spec.direction)),
     edges: spec.edges.map(toLayoutEdge),
   });
 
-  const { containers, shapes } = drawNodes(layout.children);
+  const { containers, shapes } = drawNodes(layout.children, layout.edges, spec.edges);
   const { lines, labels } = drawEdges(layout.edges, spec.edges, reachableShapes(layout.children));
   const width = Math.ceil(Math.max(layout.width, measure(spec.title, 18, true)) + MARGIN * 2);
   const height = Math.ceil(layout.height + MARGIN * 2 + TITLE_HEIGHT);

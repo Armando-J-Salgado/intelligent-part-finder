@@ -1,0 +1,69 @@
+{
+  "type": "usecase",
+  "title": "Kardo: agent use cases",
+  "nodes": [
+    {
+      "id": "registered",
+      "kind": "actor",
+      "label": "Registered\nuser"
+    },
+    {
+      "id": "kardo",
+      "kind": "subject",
+      "label": "Kardo",
+      "children": [
+        {
+          "id": "chat",
+          "kind": "usecase",
+          "label": "Chat with the agent"
+        },
+        {
+          "id": "ask",
+          "kind": "usecase",
+          "label": "Ask for parts"
+        },
+        {
+          "id": "vehicle",
+          "kind": "usecase",
+          "label": "Choose a vehicle"
+        },
+        {
+          "id": "history",
+          "kind": "usecase",
+          "label": "View previous conversations"
+        }
+      ]
+    },
+    {
+      "id": "gemini",
+      "kind": "external",
+      "label": "Gemini"
+    }
+  ],
+  "edges": [
+    {
+      "from": "registered",
+      "to": "chat"
+    },
+    {
+      "from": "ask",
+      "to": "chat",
+      "kind": "extend",
+      "back": true
+    },
+    {
+      "from": "vehicle",
+      "to": "chat",
+      "kind": "extend",
+      "back": true
+    },
+    {
+      "from": "registered",
+      "to": "history"
+    },
+    {
+      "from": "chat",
+      "to": "gemini"
+    }
+  ]
+}

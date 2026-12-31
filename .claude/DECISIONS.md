@@ -14,7 +14,38 @@ Cada entrada lleva un título que se entienda solo, sin códigos:
 - **Implica:** qué cambia en la práctica.
 ```
 
+## Producto y arquitectura
+
+El alcance del producto y las decisiones de arquitectura están en
+[`docs/architecture/ADR.md`](../docs/architecture/ADR.md), sección «Decision records». Las nuevas se registran ahí, en
+inglés, y después se vuelve a generar el PDF. Este archivo guarda solo los acuerdos sobre la forma de trabajo.
+
 ## Forma de trabajo
+
+### Una rama por tarea
+
+- **Fecha:** 2026-12-30
+- **Decisión:** cada tarea se implementa en `feature/<nombre-tarea>`, creada desde `development`. Vuelve a `development`
+  con un pull request, y `development` pasa a `main` con otro.
+- **Motivo:** `main` queda siempre estable y cada cambio pasa por las revisiones automáticas antes de unirse.
+- **Implica:** antes de delegar una tarea, el orchestrator crea su rama. Nadie trabaja sobre `main` ni `development`.
+
+### Documentación en inglés y sitio en español
+
+- **Fecha:** 2026-12-30
+- **Decisión:** el código, sus comentarios, los README y la documentación del proyecto van en inglés. Los archivos de
+  trabajo de la IA pueden seguir en español. El sitio va en español y trata al usuario de «vos».
+- **Motivo:** seguir el estándar internacional sin alejar el producto de su público.
+- **Implica:** los README, la visión y los comentarios de `.tools/` se traducen al cerrar la primera fase. El tablero, el
+  traspaso y `.claude/` se quedan en español.
+
+### Un documento formal de arquitectura con su PDF
+
+- **Fecha:** 2026-12-30
+- **Decisión:** `docs/architecture/ADR.md` reúne alcance, historias de usuario, requerimientos no funcionales, casos de
+  uso, diagramas y registros de decisión. El PDF se genera desde ese archivo.
+- **Motivo:** el proyecto necesita un documento formal único.
+- **Implica:** al crearlo, las decisiones de arquitectura se mudan ahí y este archivo conserva solo la forma de trabajo.
 
 ### Un orquestador que delega en tres agentes
 
@@ -40,40 +71,3 @@ Cada entrada lleva un título que se entienda solo, sin códigos:
 - **Motivo:** draw.io exige instalar una aplicación y ubicar cada figura a mano; Mermaid no cubre bien
   casos de uso ni nube.
 - **Implica:** el JSON se conserva junto al SVG y al PNG como fuente editable.
-
-## Arquitectura inicial
-
-Estas decisiones provienen de `docs/FOUNDATION.md` y pueden cambiar tras las pruebas de viabilidad.
-
-### Microservicios con coreografía de eventos
-
-- **Fecha:** 2026-12-30
-- **Decisión:** servicios independientes, cada uno dueño de sus datos, que se comunican por HTTP y por
-  eventos en RabbitMQ.
-- **Motivo:** demostrar conceptos de sistemas distribuidos es parte del objetivo académico.
-- **Implica:** ningún servicio consulta la base de datos de otro.
-
-### Tecnologías base
-
-- **Fecha:** 2026-12-30
-- **Decisión:** Next.js en la interfaz, NestJS en los servicios, PostgreSQL con pgvector, Redis, MinIO y
-  Kong como puerta de entrada.
-- **Motivo:** TypeScript en todo el sistema y herramientas maduras con uso local gratuito.
-- **Implica:** un solo lenguaje para servicios e interfaz.
-
-### Docker Compose para el día a día y Kubernetes para simular producción
-
-- **Fecha:** 2026-12-30
-- **Decisión:** el desarrollo diario corre en Docker Compose. La simulación de producción corre en un
-  clúster local de kind, con Helm y liberaciones graduales mediante Argo Rollouts.
-- **Motivo:** Compose arranca más rápido y consume menos; Kubernetes queda para practicar operación real
-  sin costo de nube. Se eligió kind sobre k3d porque ya está instalado.
-- **Implica:** la visión inicial proponía Helm en ambos entornos; ahora solo se usa en la simulación.
-
-### La IA ayuda a descubrir; los datos verifican
-
-- **Fecha:** 2026-12-30
-- **Decisión:** el agente nunca afirma compatibilidad sin evidencia registrada con fuente y fecha.
-- **Motivo:** una pieza equivocada cuesta dinero y puede afectar la seguridad.
-- **Implica:** todo resultado se clasifica como compatible verificado, potencialmente compatible, no
-  verificado o incompatible.

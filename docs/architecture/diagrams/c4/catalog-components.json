@@ -1,0 +1,310 @@
+{
+  "type": "c4",
+  "title": "Kardo: Catalog service components",
+  "direction": "DOWN",
+  "nodes": [
+    {
+      "id": "kong",
+      "kind": "container",
+      "label": "Kong gateway",
+      "tech": "Kong",
+      "description": "Routes requests"
+    },
+    {
+      "id": "rabbit",
+      "kind": "container",
+      "label": "RabbitMQ",
+      "tech": "RabbitMQ",
+      "description": "Events"
+    },
+    {
+      "id": "team",
+      "kind": "person",
+      "label": "Team member",
+      "description": "Imports parts catalogs"
+    },
+    {
+      "id": "service",
+      "kind": "boundary-top",
+      "label": "Catalog service",
+      "children": [
+        {
+          "id": "searchFeature",
+          "kind": "boundary",
+          "label": "Feature:\npart search",
+          "children": [
+            {
+              "id": "controller",
+              "kind": "component",
+              "label": "Parts controller",
+              "tech": "NestJS controller",
+              "description": "Search, compatibility and equivalences"
+            },
+            {
+              "id": "consumer",
+              "kind": "component",
+              "label": "Part search consumer",
+              "tech": "Event consumer",
+              "description": "Takes the agent's requests"
+            },
+            {
+              "id": "search",
+              "kind": "component",
+              "label": "Search parts",
+              "tech": "Use case",
+              "description": "Returns parts with source, edition and page"
+            }
+          ]
+        },
+        {
+          "id": "importFeature",
+          "kind": "boundary-top",
+          "label": "Feature:\ncatalog import",
+          "children": [
+            {
+              "id": "command",
+              "kind": "component",
+              "label": "Import command",
+              "tech": "CLI script",
+              "description": "Runs one source"
+            },
+            {
+              "id": "importer",
+              "kind": "component",
+              "label": "Import source",
+              "tech": "Use case",
+              "description": "Normalizes, validates and stores rows of an enabled source"
+            },
+            {
+              "id": "vehicleSource",
+              "kind": "component",
+              "label": "VehicleSource",
+              "tech": "Interface",
+              "description": "Contract for vehicles"
+            },
+            {
+              "id": "fitmentSource",
+              "kind": "component",
+              "label": "FitmentSource",
+              "tech": "Interface",
+              "description": "Contract for compatibility"
+            },
+            {
+              "id": "equivalenceSource",
+              "kind": "component",
+              "label": "EquivalenceSource",
+              "tech": "Interface",
+              "description": "Contract for equivalences"
+            },
+            {
+              "id": "nhtsaAdapter",
+              "kind": "component",
+              "label": "NHTSA adapter",
+              "tech": "Adapter",
+              "description": "Reads vehicles, in its own folder"
+            },
+            {
+              "id": "mahleAdapter",
+              "kind": "component",
+              "label": "MAHLE adapter",
+              "tech": "Adapter",
+              "description": "Reads the filters PDF, in its own folder"
+            },
+            {
+              "id": "wagnerAdapter",
+              "kind": "component",
+              "label": "Wagner adapter",
+              "tech": "Adapter",
+              "description": "Reads the brakes PDF, in its own folder"
+            }
+          ]
+        },
+        {
+          "id": "core",
+          "kind": "boundary",
+          "label": "Core",
+          "children": [
+            {
+              "id": "repository",
+              "kind": "component",
+              "label": "Catalog repository",
+              "tech": "Repository",
+              "description": "Parts, sources and outbox, in one transaction"
+            },
+            {
+              "id": "publisher",
+              "kind": "component",
+              "label": "Outbox publisher",
+              "tech": "Event publisher",
+              "description": "Sends pending events"
+            },
+            {
+              "id": "embeddingModel",
+              "kind": "component",
+              "label": "EmbeddingModel",
+              "tech": "Interface",
+              "description": "Contract for search by meaning"
+            },
+            {
+              "id": "geminiAdapter",
+              "kind": "component",
+              "label": "Gemini adapter",
+              "tech": "Adapter",
+              "description": "Turns descriptions into vectors"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "kind": "database",
+      "label": "Catalog database",
+      "tech": "PostgreSQL",
+      "description": "Parts, fitments and sources"
+    },
+    {
+      "id": "minio",
+      "kind": "database",
+      "label": "MinIO",
+      "tech": "Object storage",
+      "description": "Catalog PDFs"
+    },
+    {
+      "id": "nhtsa",
+      "kind": "system",
+      "external": true,
+      "label": "NHTSA",
+      "description": "Public vehicle data"
+    },
+    {
+      "id": "gemini",
+      "kind": "system",
+      "external": true,
+      "label": "Gemini",
+      "description": "Embedding model"
+    }
+  ],
+  "edges": [
+    {
+      "from": "kong",
+      "to": "controller",
+      "label": "[HTTP]"
+    },
+    {
+      "from": "rabbit",
+      "to": "consumer",
+      "kind": "async",
+      "label": "ai.part-search.requested.v1"
+    },
+    {
+      "from": "team",
+      "to": "command",
+      "label": "[script]"
+    },
+    {
+      "from": "controller",
+      "to": "search"
+    },
+    {
+      "from": "consumer",
+      "to": "search"
+    },
+    {
+      "from": "command",
+      "to": "importer"
+    },
+    {
+      "from": "search",
+      "to": "repository",
+      "label": "Reads parts,\nsaves events"
+    },
+    {
+      "from": "importer",
+      "to": "repository",
+      "label": "Saves rows\nand events"
+    },
+    {
+      "from": "importer",
+      "to": "vehicleSource"
+    },
+    {
+      "from": "importer",
+      "to": "fitmentSource"
+    },
+    {
+      "from": "importer",
+      "to": "equivalenceSource"
+    },
+    {
+      "from": "nhtsaAdapter",
+      "to": "vehicleSource",
+      "kind": "realization"
+    },
+    {
+      "from": "mahleAdapter",
+      "to": "vehicleSource",
+      "kind": "realization"
+    },
+    {
+      "from": "mahleAdapter",
+      "to": "fitmentSource",
+      "kind": "realization"
+    },
+    {
+      "from": "mahleAdapter",
+      "to": "equivalenceSource",
+      "kind": "realization"
+    },
+    {
+      "from": "wagnerAdapter",
+      "to": "fitmentSource",
+      "kind": "realization"
+    },
+    {
+      "from": "nhtsaAdapter",
+      "to": "nhtsa",
+      "label": "[HTTPS]"
+    },
+    {
+      "from": "importer",
+      "to": "minio",
+      "label": "Keeps the PDF"
+    },
+    {
+      "from": "repository",
+      "to": "db",
+      "label": "[SQL]"
+    },
+    {
+      "from": "publisher",
+      "to": "db",
+      "label": "Reads the outbox"
+    },
+    {
+      "from": "publisher",
+      "to": "rabbit",
+      "kind": "async",
+      "label": "catalog.vehicle-variant.published.v1\ncatalog.part.published.v1\ncatalog.part-search.completed.v1",
+      "back": true
+    },
+    {
+      "from": "search",
+      "to": "embeddingModel"
+    },
+    {
+      "from": "importer",
+      "to": "embeddingModel"
+    },
+    {
+      "from": "geminiAdapter",
+      "to": "embeddingModel",
+      "kind": "realization"
+    },
+    {
+      "from": "geminiAdapter",
+      "to": "gemini",
+      "label": "[HTTPS]"
+    }
+  ]
+}

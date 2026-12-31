@@ -1,0 +1,213 @@
+{
+  "type": "c4",
+  "title": "Kardo: Library service components",
+  "direction": "DOWN",
+  "nodes": [
+    {
+      "id": "kong",
+      "kind": "container",
+      "label": "Kong gateway",
+      "tech": "Kong",
+      "description": "Routes requests"
+    },
+    {
+      "id": "rabbit",
+      "kind": "container",
+      "label": "RabbitMQ",
+      "tech": "RabbitMQ",
+      "description": "Events"
+    },
+    {
+      "id": "service",
+      "kind": "boundary",
+      "label": "Library service",
+      "children": [
+        {
+          "id": "savedFeature",
+          "kind": "boundary",
+          "label": "Feature:\nsaved parts",
+          "children": [
+            {
+              "id": "controller",
+              "kind": "component",
+              "label": "Saved parts controller",
+              "tech": "NestJS controller",
+              "description": "Save, list and remove"
+            },
+            {
+              "id": "saved",
+              "kind": "component",
+              "label": "Manage saved parts",
+              "tech": "Use case",
+              "description": "Needs no other service"
+            }
+          ]
+        },
+        {
+          "id": "syncFeature",
+          "kind": "boundary",
+          "label": "Feature: catalog\nand offer sync",
+          "children": [
+            {
+              "id": "syncConsumer",
+              "kind": "component",
+              "label": "Parts and links consumer",
+              "tech": "Event consumer",
+              "description": "Published parts and shop links"
+            },
+            {
+              "id": "sync",
+              "kind": "component",
+              "label": "Update copies",
+              "tech": "Use case",
+              "description": "Keeps parts and links"
+            }
+          ]
+        },
+        {
+          "id": "removalFeature",
+          "kind": "boundary",
+          "label": "Feature:\nvehicle removal",
+          "children": [
+            {
+              "id": "removalConsumer",
+              "kind": "component",
+              "label": "Vehicle deleted consumer",
+              "tech": "Event consumer",
+              "description": "A vehicle was deleted"
+            },
+            {
+              "id": "unlink",
+              "kind": "component",
+              "label": "Unlink vehicle",
+              "tech": "Use case",
+              "description": "The saved part stays"
+            }
+          ]
+        },
+        {
+          "id": "forgettingFeature",
+          "kind": "boundary",
+          "label": "Feature:\nuser forgetting",
+          "children": [
+            {
+              "id": "forgottenConsumer",
+              "kind": "component",
+              "label": "User forgotten consumer",
+              "tech": "Event consumer",
+              "description": "A person asked to be forgotten"
+            },
+            {
+              "id": "forget",
+              "kind": "component",
+              "label": "Forget user",
+              "tech": "Use case",
+              "description": "Destroys that user's key"
+            }
+          ]
+        },
+        {
+          "id": "core",
+          "kind": "boundary",
+          "label": "Core",
+          "children": [
+            {
+              "id": "repository",
+              "kind": "component",
+              "label": "Library repository",
+              "tech": "Repository",
+              "description": "Saved parts and copies"
+            },
+            {
+              "id": "cipher",
+              "kind": "component",
+              "label": "Personal data cipher",
+              "tech": "Encryption",
+              "description": "One key per user, wrapped with the master key of the service"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "kind": "database",
+      "label": "Library database",
+      "tech": "PostgreSQL",
+      "description": "Saved parts, copies and user keys"
+    }
+  ],
+  "edges": [
+    {
+      "from": "kong",
+      "to": "controller",
+      "label": "[HTTP]"
+    },
+    {
+      "from": "rabbit",
+      "to": "syncConsumer",
+      "kind": "async",
+      "label": "catalog.part.published.v1\nmarketplace.offer-search.completed.v1"
+    },
+    {
+      "from": "rabbit",
+      "to": "removalConsumer",
+      "kind": "async",
+      "label": "vehicle.vehicle.deleted.v1"
+    },
+    {
+      "from": "rabbit",
+      "to": "forgottenConsumer",
+      "kind": "async",
+      "label": "identity.user.forgotten.v1"
+    },
+    {
+      "from": "controller",
+      "to": "saved"
+    },
+    {
+      "from": "syncConsumer",
+      "to": "sync"
+    },
+    {
+      "from": "removalConsumer",
+      "to": "unlink"
+    },
+    {
+      "from": "forgottenConsumer",
+      "to": "forget"
+    },
+    {
+      "from": "saved",
+      "to": "repository"
+    },
+    {
+      "from": "sync",
+      "to": "repository"
+    },
+    {
+      "from": "unlink",
+      "to": "repository"
+    },
+    {
+      "from": "forget",
+      "to": "cipher",
+      "label": "Destroys the key"
+    },
+    {
+      "from": "repository",
+      "to": "cipher",
+      "label": "Encrypts notes"
+    },
+    {
+      "from": "repository",
+      "to": "db",
+      "label": "[SQL]"
+    },
+    {
+      "from": "cipher",
+      "to": "db",
+      "label": "User keys [SQL]"
+    }
+  ]
+}

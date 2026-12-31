@@ -1,0 +1,116 @@
+{
+  "type": "usecase",
+  "title": "Kardo: parts use cases",
+  "nodes": [
+    {
+      "id": "visitor",
+      "kind": "actor",
+      "label": "Visitor"
+    },
+    {
+      "id": "registered",
+      "kind": "actor",
+      "label": "Registered\nuser"
+    },
+    {
+      "id": "team",
+      "kind": "actor",
+      "label": "Team\nmember"
+    },
+    {
+      "id": "kardo",
+      "kind": "subject",
+      "label": "Kardo",
+      "children": [
+        {
+          "id": "search",
+          "kind": "usecase",
+          "label": "Search parts by name, code or description"
+        },
+        {
+          "id": "fit",
+          "kind": "usecase",
+          "label": "View compatibility and its evidence"
+        },
+        {
+          "id": "equivalences",
+          "kind": "usecase",
+          "label": "View equivalent codes"
+        },
+        {
+          "id": "shop",
+          "kind": "usecase",
+          "label": "Open a shop link"
+        },
+        {
+          "id": "save",
+          "kind": "usecase",
+          "label": "Save a part"
+        },
+        {
+          "id": "list",
+          "kind": "usecase",
+          "label": "View saved parts"
+        },
+        {
+          "id": "remove",
+          "kind": "usecase",
+          "label": "Remove a saved part"
+        },
+        {
+          "id": "import",
+          "kind": "usecase",
+          "label": "Import a catalog"
+        }
+      ]
+    },
+    {
+      "id": "amazon",
+      "kind": "external",
+      "label": "Amazon"
+    }
+  ],
+  "edges": [
+    {
+      "from": "registered",
+      "to": "visitor",
+      "kind": "generalization"
+    },
+    {
+      "from": "visitor",
+      "to": "search"
+    },
+    {
+      "from": "visitor",
+      "to": "fit"
+    },
+    {
+      "from": "visitor",
+      "to": "equivalences"
+    },
+    {
+      "from": "visitor",
+      "to": "shop"
+    },
+    {
+      "from": "registered",
+      "to": "save"
+    },
+    {
+      "from": "registered",
+      "to": "list"
+    },
+    {
+      "from": "registered",
+      "to": "remove"
+    },
+    {
+      "from": "team",
+      "to": "import"
+    },
+    {
+      "from": "shop",
+      "to": "amazon"
+    }
+  ]
+}

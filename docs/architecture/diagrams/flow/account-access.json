@@ -1,0 +1,53 @@
+{
+  "type": "flow",
+  "title": "Account access: registration, login and token check",
+  "nodes": [
+    { "id": "user", "kind": "lane", "label": "User", "children": [
+      {"id":"uLog","kind":"io","color":"white","label":"Log in"},
+      {"id":"uUse","kind":"io","color":"white","label":"Open a private page"},
+      {"id":"uReg","kind":"io","color":"white","label":"Create an account"} ] },
+    { "id": "site", "kind": "lane", "label": "Site", "children": [
+      {"id":"sReg","kind":"process","color":"green","label":"Registration form"},
+      {"id":"sLog","kind":"process","color":"green","label":"Login form"},
+      {"id":"sUse","kind":"process","color":"green","label":"Private page"} ] },
+    { "id": "gateway", "kind": "lane", "label": "Gateway (Kong)", "children": [
+      {"id":"kReg","kind":"process","color":"yellow","label":"Route the registration (no token needed)"},
+      {"id":"kLog","kind":"process","color":"yellow","label":"Route the login (no token needed)"},
+      {"id":"kUse","kind":"process","color":"yellow","label":"Check the access token by itself, without calling Identity"} ] },
+    { "id": "services", "kind": "lane", "label": "Services", "children": [
+      {"id":"iReg","kind":"process","color":"blue","label":"Identity: if the email fingerprint (email_lookup) is free, create the person's key and save their data encrypted with it"},
+      {"id":"iLog","kind":"process","color":"blue","label":"Identity: find the account by email_lookup, decrypt with the user's key, verify the password, open a session"},
+      {"id":"vUse","kind":"process","color":"blue","label":"Vehicle: answer the private request"} ] },
+    { "id": "data", "kind": "lane", "label": "Data", "children": [
+      {"id":"db","kind":"datastore","color":"orange","label":"Identity database\n(users, user keys, sessions)"} ] }
+  ],
+  "edges": [
+    {"from":"sReg","to":"uReg","back":true,"label":"8. Confirmation, or\n\"That email already\nhas an account\""},
+    {"from":"sUse","to":"sUse","color":"none"},
+    {"from":"uLog","to":"sLog","label":"9. Sign in"},
+    {"from":"sUse","to":"sUse","color":"none"},
+    {"from":"sLog","to":"uLog","back":true,"label":"16. Signed in"},
+    {"from":"kReg","to":"iReg","label":"3. Register"},
+    {"from":"sLog","to":"kLog","label":"10. Email, password"},
+    {"from":"kReg","to":"kReg","color":"none"},
+    {"from":"iLog","to":"kReg","color":"none"},
+    {"from":"kReg","to":"sReg","back":true,"label":"7. Account created,\nor email taken"},
+    {"from":"db","to":"iLog","back":true,"label":"13. Encrypted password\nhash and user key"},
+    {"from":"kLog","to":"iLog","label":"11. Log in"},
+    {"from":"iReg","to":"db","label":"4. Save key and\nencrypted user"},
+    {"from":"kLog","to":"sLog","back":true,"label":"15. Tokens"},
+    {"from":"sUse","to":"kUse","label":"18. Request +\naccess token"},
+    {"from":"kUse","to":"vUse","label":"19. Valid token"},
+    {"from":"uUse","to":"sUse","label":"17. Open"},
+    {"from":"vUse","to":"kUse","back":true,"label":"20. Data"},
+    {"from":"iLog","to":"db","label":"12. Find by email_lookup,\nsave session"},
+    {"from":"kUse","to":"sUse","back":true,"label":"21. Data, or 401 if\nthe token is not valid"},
+    {"from":"sUse","to":"uUse","back":true,"label":"22. Page"},
+    {"from":"kUse","to":"kUse","color":"none"},
+    {"from":"iReg","to":"kReg","back":true,"label":"6. Account created, or\n\"That email already\nhas an account\""},
+    {"from":"db","to":"iReg","back":true,"label":"5. Saved, or\nemail_lookup\nalready used"},
+    {"from":"uReg","to":"sReg","label":"1. Sign up"},
+    {"from":"sReg","to":"kReg","label":"2. Name, email,\npassword"},
+    {"from":"iLog","to":"kLog","back":true,"label":"14. Access and\nrefresh tokens"}
+  ]
+}

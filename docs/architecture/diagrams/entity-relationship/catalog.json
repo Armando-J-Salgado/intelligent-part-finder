@@ -1,0 +1,565 @@
+{
+  "type": "er",
+  "title": "Catalog Service — Entity Relationship (UK* = unique together)",
+  "nodes": [
+    {
+      "id": "makes",
+      "kind": "entity",
+      "label": "makes",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": "UK",
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "models",
+      "kind": "entity",
+      "label": "models",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": [
+            "FK",
+            "UK*"
+          ],
+          "name": "make_id",
+          "type": "uuid"
+        },
+        {
+          "key": "UK*",
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "vehicle_variants",
+      "kind": "entity",
+      "label": "vehicle_variants",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": [
+            "FK",
+            "UK*"
+          ],
+          "name": "model_id",
+          "type": "uuid"
+        },
+        {
+          "name": "year",
+          "type": "integer",
+          "key": "UK*"
+        },
+        {
+          "name": "cylinder_layout",
+          "type": "text null",
+          "key": "UK*"
+        },
+        {
+          "name": "displacement_liters",
+          "type": "numeric(3,1) null",
+          "key": "UK*"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "part_categories",
+      "kind": "entity",
+      "label": "part_categories",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": "UK",
+          "name": "slug",
+          "type": "text"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "brands",
+      "kind": "entity",
+      "label": "brands",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": "UK",
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "parts",
+      "kind": "entity",
+      "label": "parts",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": [
+            "FK",
+            "UK*"
+          ],
+          "name": "brand_id",
+          "type": "uuid"
+        },
+        {
+          "key": "FK",
+          "name": "category_id",
+          "type": "uuid"
+        },
+        {
+          "name": "code",
+          "type": "text"
+        },
+        {
+          "key": "UK*",
+          "name": "normalized_code",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text null"
+        },
+        {
+          "name": "embedding",
+          "type": "vector null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "data_sources",
+      "kind": "entity",
+      "label": "data_sources",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": "UK",
+          "name": "key",
+          "type": "text"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "edition",
+          "type": "text"
+        },
+        {
+          "name": "enabled",
+          "type": "boolean"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "source_records",
+      "kind": "entity",
+      "label": "source_records",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": [
+            "FK",
+            "UK*"
+          ],
+          "name": "data_source_id",
+          "type": "uuid"
+        },
+        {
+          "name": "locator",
+          "type": "text",
+          "key": "UK*"
+        },
+        {
+          "name": "retrieved_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "fitments",
+      "kind": "entity",
+      "label": "fitments",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": [
+            "FK",
+            "UK*"
+          ],
+          "name": "part_id",
+          "type": "uuid"
+        },
+        {
+          "key": [
+            "FK",
+            "UK*"
+          ],
+          "name": "vehicle_variant_id",
+          "type": "uuid"
+        },
+        {
+          "key": [
+            "FK",
+            "UK*"
+          ],
+          "name": "source_record_id",
+          "type": "uuid"
+        },
+        {
+          "name": "position",
+          "type": "text null",
+          "key": "UK*"
+        },
+        {
+          "name": "result",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "part_equivalences",
+      "kind": "entity",
+      "label": "part_equivalences",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "key": [
+            "FK",
+            "UK*"
+          ],
+          "name": "part_id",
+          "type": "uuid"
+        },
+        {
+          "key": [
+            "FK",
+            "UK*"
+          ],
+          "name": "equivalent_part_id",
+          "type": "uuid"
+        },
+        {
+          "key": [
+            "FK",
+            "UK*"
+          ],
+          "name": "source_record_id",
+          "type": "uuid"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "outbox_messages",
+      "kind": "entity",
+      "label": "outbox_messages",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "event_type",
+          "type": "text"
+        },
+        {
+          "name": "payload",
+          "type": "jsonb"
+        },
+        {
+          "name": "published_at",
+          "type": "timestamptz null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    },
+    {
+      "id": "processed_events",
+      "kind": "entity",
+      "label": "processed_events",
+      "fields": [
+        {
+          "key": "PK",
+          "name": "event_id",
+          "type": "uuid"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz null"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "makes",
+      "to": "models",
+      "label": "has",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    },
+    {
+      "from": "models",
+      "to": "vehicle_variants",
+      "label": "has",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    },
+    {
+      "from": "brands",
+      "to": "parts",
+      "label": "makes",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    },
+    {
+      "from": "part_categories",
+      "to": "parts",
+      "label": "groups",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    },
+    {
+      "from": "data_sources",
+      "to": "source_records",
+      "label": "provides",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    },
+    {
+      "from": "parts",
+      "to": "fitments",
+      "label": "fits",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    },
+    {
+      "from": "vehicle_variants",
+      "to": "fitments",
+      "label": "receives",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    },
+    {
+      "from": "source_records",
+      "to": "fitments",
+      "label": "proves",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    },
+    {
+      "from": "parts",
+      "to": "part_equivalences",
+      "label": "has equivalent",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    },
+    {
+      "from": "parts",
+      "to": "part_equivalences",
+      "label": "serves as equivalent",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    },
+    {
+      "from": "source_records",
+      "to": "part_equivalences",
+      "label": "proves",
+      "fromCard": "one",
+      "toCard": "zero-many"
+    }
+  ]
+}

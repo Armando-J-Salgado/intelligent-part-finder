@@ -1,6 +1,6 @@
 # Reglas de trabajo
 
-Part Finder es una plataforma de búsqueda y verificación de repuestos automotrices asistida por IA.
+Kardo (antes Part Finder) es una plataforma de búsqueda y verificación de repuestos automotrices asistida por IA.
 La visión completa está en `docs/FOUNDATION.md`.
 
 @GLOSSARY.md
@@ -10,14 +10,17 @@ La visión completa está en `docs/FOUNDATION.md`.
 - Habla en español claro. Nombra funciones y decisiones por lo que son, nunca con códigos o IDs.
 - Si usas un término técnico nuevo, explícalo la primera vez y agrégalo a `GLOSSARY.md`.
 - Describe en español cada comando y cada encargo: ese texto es lo que se ve en el registro de acciones.
-- Código, nombres de archivo y mensajes de commit van en inglés; documentación, en español.
+- Código, comentarios, nombres de archivo, commits, README y documentación del proyecto van en inglés. El sitio
+  va en español, de «vos».
+- `HANDOFF.md`, el tablero y los archivos de `.claude/` van en español.
 
 ## Documentos vivos
 
 | Archivo | Para qué | Cuándo se actualiza |
 | --- | --- | --- |
 | `.claude/CLAUDE.md` | Reglas y forma de trabajo | Al acordar una regla nueva |
-| `.claude/DECISIONS.md` | Qué se decidió y por qué | Al tomar una decisión de proyecto |
+| `docs/architecture/ADR.md` | Alcance, requisitos y decisiones de producto y arquitectura | Al tomar una de esas decisiones; luego se regenera su PDF |
+| `.claude/DECISIONS.md` | Acuerdos sobre la forma de trabajo | Al tomar uno nuevo |
 | `.claude/GLOSSARY.md` | Vocabulario común | Al aparecer un término nuevo |
 | `docs/HANDOFF.md` | Punto de retomada y preguntas abiertas | Al cerrar una sesión o cambiar de fase |
 | `docs/IMPLEMENTATION_LEDGER.md` | Avance del plan actual | Al empezar y al terminar cada tarea |
@@ -25,7 +28,8 @@ La visión completa está en `docs/FOUNDATION.md`.
 
 - Al iniciar una sesión, lee `docs/HANDOFF.md` y solo los archivos que indique.
 - Las preguntas para el usuario se anotan en «Preguntas abiertas» de `docs/HANDOFF.md`
-  (`- [ ] ¿…?`). Al responderse, se quitan de ahí y la respuesta pasa a `DECISIONS.md`.
+  (`- [ ] ¿…?`). Al responderse, se quitan de ahí y la respuesta pasa al documento
+  de decisiones que corresponda.
 - El panel de la consola lee el tablero y las preguntas abiertas: si están al día, el panel también.
 
 ## Equipo
@@ -73,6 +77,14 @@ Se usan como referencia, y estas reglas tienen prioridad: los planes van en `doc
 - Patrones preferidos cuando resuelven un problema real: Repository, Factory, Facade, Adapter,
   Template Method, Strategy, Chain of Responsibility y Decorator.
 
+- Cada servicio vive en su carpeta en la raíz (`<nombre>-service/`) con su `Dockerfile`; todo lo de despliegue va en `infrastructure/`.
+- Lo que usan dos o más funcionalidades de un servicio va en `src/core/`. Una funcionalidad nunca importa de otra.
+  Lo que usa una sola se queda en ella, incluidos los contratos y adaptadores de sus fuentes.
+- Toda tabla lleva `created_at`, `updated_at` y `deleted_at`, con borrado suave. Los datos personales se cifran con la
+  llave de cada usuario y nunca viajan en un evento.
+- Entre servicios solo hay eventos, nunca HTTP. Cada fuente de datos externa tiene su carpeta y su adaptador
+  dentro de la funcionalidad que la usa.
+
 ## Herramientas
 
 - `.tools/` guarda scripts. En la raíz, los que usa la persona a diario; en `.tools/qa/`, los de los
@@ -80,4 +92,6 @@ Se usan como referencia, y estas reglas tienen prioridad: los planes van en `doc
   se borra. El índice está en `.tools/README.md`.
 - Los diagramas se crean con la skill `diagrams` y se guardan en `docs/architecture/diagrams/`.
 - Todo markdown creado o editado se pasa por la skill `format-markdown`.
+- No se implementa nada en `main` ni en `development`. Cada tarea va en su rama `feature/<nombre-tarea>`, creada desde
+  `development`, y vuelve a `development` con un pull request.
 - Commits, push y publicación solo cuando el usuario lo pida.

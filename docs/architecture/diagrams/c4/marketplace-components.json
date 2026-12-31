@@ -1,0 +1,190 @@
+{
+  "type": "c4",
+  "title": "Kardo: Marketplace service components",
+  "direction": "DOWN",
+  "nodes": [
+    {
+      "id": "kong",
+      "kind": "container",
+      "label": "Kong gateway",
+      "tech": "Kong",
+      "description": "Routes requests"
+    },
+    {
+      "id": "rabbit",
+      "kind": "container",
+      "label": "RabbitMQ",
+      "tech": "RabbitMQ",
+      "description": "Events"
+    },
+    {
+      "id": "service",
+      "kind": "boundary",
+      "label": "Marketplace service",
+      "children": [
+        {
+          "id": "searchFeature",
+          "kind": "boundary",
+          "label": "Feature:\noffer search",
+          "children": [
+            {
+              "id": "controller",
+              "kind": "component",
+              "label": "Offers controller",
+              "tech": "NestJS controller",
+              "description": "Streams the links of a search to the site"
+            },
+            {
+              "id": "consumer",
+              "kind": "component",
+              "label": "Parts found consumer",
+              "tech": "Event consumer",
+              "description": "Starts a search for each result"
+            },
+            {
+              "id": "read",
+              "kind": "component",
+              "label": "Stream offers",
+              "tech": "Use case",
+              "description": "Sends links as they arrive"
+            },
+            {
+              "id": "find",
+              "kind": "component",
+              "label": "Find offers",
+              "tech": "Use case",
+              "description": "Cache first, then the quota. Keeps titles with a searched code"
+            },
+            {
+              "id": "repository",
+              "kind": "component",
+              "label": "Offer repository",
+              "tech": "Repository",
+              "description": "Searches, offers, usage and outbox"
+            },
+            {
+              "id": "cache",
+              "kind": "component",
+              "label": "Link cache",
+              "tech": "Repository",
+              "description": "Links for 24 hours"
+            },
+            {
+              "id": "source",
+              "kind": "component",
+              "label": "OfferSource",
+              "tech": "Interface",
+              "description": "Contract for shop links"
+            },
+            {
+              "id": "tavilyAdapter",
+              "kind": "component",
+              "label": "Tavily adapter",
+              "tech": "Adapter",
+              "description": "Searches amazon.com only, in its own folder"
+            },
+            {
+              "id": "publisher",
+              "kind": "component",
+              "label": "Outbox publisher",
+              "tech": "Event publisher",
+              "description": "Sends pending events"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "kind": "database",
+      "label": "Marketplace database",
+      "tech": "PostgreSQL",
+      "description": "Searches, links and provider usage"
+    },
+    {
+      "id": "redis",
+      "kind": "database",
+      "label": "Redis",
+      "tech": "Redis",
+      "description": "Links kept for 24 hours"
+    },
+    {
+      "id": "tavily",
+      "kind": "system",
+      "external": true,
+      "label": "Tavily",
+      "description": "Web search"
+    }
+  ],
+  "edges": [
+    {
+      "from": "kong",
+      "to": "controller",
+      "label": "[HTTP]"
+    },
+    {
+      "from": "rabbit",
+      "to": "consumer",
+      "kind": "async",
+      "label": "catalog.part-search.completed.v1"
+    },
+    {
+      "from": "controller",
+      "to": "read"
+    },
+    {
+      "from": "consumer",
+      "to": "find"
+    },
+    {
+      "from": "read",
+      "to": "repository",
+      "label": "Reads offers"
+    },
+    {
+      "from": "find",
+      "to": "cache",
+      "label": "Looks up codes"
+    },
+    {
+      "from": "find",
+      "to": "source"
+    },
+    {
+      "from": "tavilyAdapter",
+      "to": "source",
+      "kind": "realization"
+    },
+    {
+      "from": "find",
+      "to": "repository",
+      "label": "Saves offers,\nusage and event"
+    },
+    {
+      "from": "tavilyAdapter",
+      "to": "tavily",
+      "label": "Part codes\n[HTTPS]"
+    },
+    {
+      "from": "repository",
+      "to": "db",
+      "label": "[SQL]"
+    },
+    {
+      "from": "cache",
+      "to": "redis"
+    },
+    {
+      "from": "publisher",
+      "to": "db",
+      "label": "Reads the outbox"
+    },
+    {
+      "from": "publisher",
+      "to": "rabbit",
+      "kind": "async",
+      "back": true,
+      "label": "marketplace.offer-search.completed.v1"
+    }
+  ]
+}

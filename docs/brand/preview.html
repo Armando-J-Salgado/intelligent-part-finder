@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es-SV">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kardo: muestra de marca</title>
+<!-- Brand preview, not part of the site. The site serves its own fonts. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400..600&display=swap">
+<style>
+:root {
+  --graphite: #1f2427;
+  --steel: #56616a;
+  --outline: #7a858d;
+  --mist: #f3f5f6;
+  --white: #ffffff;
+  --action: #c8102e;
+  --kardo: #0b6478;
+  --serif: "Newsreader", Georgia, serif;
+  --text: "IBM Plex Sans", "Segoe UI", Roboto, Arial, sans-serif;
+  --code: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--mist); color: var(--graphite); font: 400 1rem/1.5 var(--text); }
+h1, h2, h3, .wordmark { font-family: var(--serif); font-weight: 500; letter-spacing: -.012em; text-wrap: balance; }
+:focus-visible { outline: 2px solid var(--graphite); outline-offset: 2px; }
+
+
+main { max-width: 84rem; margin: 0 auto; padding: 3.5rem 2rem 5rem; }
+.screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 2rem; }
+.screen { display: flex; flex-direction: column; min-height: 43rem; padding: 1.5rem 1.5rem 1.75rem; background: var(--white); }
+.bar { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4rem; }
+.wordmark { font-size: 1.5rem; }
+.screen h1 { font-size: 2.5rem; line-height: 1.08; margin-bottom: 2.25rem; }
+.screen h2 { font-size: 1.375rem; line-height: 1.25; }
+
+.link { background: none; border: 0; padding: .5rem 0; font: 500 1rem/1.5 var(--text); color: var(--action); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; cursor: pointer; text-align: left; }
+.button { display: block; width: 100%; padding: .9375rem 1.25rem; border: 0; border-radius: .375rem; background: var(--action); color: var(--white); font: 500 1rem/1.2 var(--text); cursor: pointer; }
+.button:hover { filter: brightness(1.15); }
+.field { display: block; margin-bottom: 1.5rem; font-weight: 500; }
+.field input { display: block; width: 100%; margin-top: .375rem; padding: .75rem 0; border: 0; border-bottom: 1px solid var(--outline); border-radius: 0; background: none; font: 400 1.125rem/1.4 var(--text); color: var(--graphite); }
+.field input::placeholder { color: var(--steel); opacity: 1; }
+.push { margin-top: auto; }
+
+.part-code { font: 500 3.75rem/1 var(--code); letter-spacing: -.045em; }
+.part-name { margin: .75rem 0 1.75rem; font-size: 1.125rem; }
+.fit { display: flex; gap: .625rem; color: var(--kardo); font-weight: 600; font-size: 1.125rem; }
+.fit svg { flex: none; width: 1.25rem; margin-top: .125rem; }
+.source { margin: .125rem 0 2rem 1.875rem; font-size: .875rem; color: var(--steel); }
+.codes { list-style: none; padding: 0; margin: .5rem 0 1.5rem; }
+.codes li { display: flex; justify-content: space-between; padding: .625rem 0; border-bottom: 1px solid #dde2e5; }
+.codes code { font: 500 1rem/1.5 var(--code); }
+
+.said { align-self: flex-end; max-width: 85%; padding: .75rem 1rem; border-radius: 1rem 1rem .25rem 1rem; background: var(--mist); margin-bottom: 1.75rem; }
+.reply { margin-bottom: 1.75rem; }
+.reply .name { color: var(--kardo); font-weight: 600; }
+.reply p + p, .reply .fit { margin-top: .625rem; }
+.reply .fit { font-size: 1rem; }
+.reply code { font: 500 1.0625rem/1.4 var(--code); }
+.compose { display: flex; align-items: flex-end; gap: 1rem; }
+.compose .field { flex: 1; margin: 0; }
+.compose .button { width: auto; }
+
+.sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 4rem; margin-top: 5rem; }
+.sheet h2 { font-size: 2rem; line-height: 1.15; margin-bottom: 1.25rem; }
+.sheet p { max-width: 36rem; }
+.sheet p + p { margin-top: 1rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 1rem; }
+.pair div { padding: 5rem 1.25rem 1.25rem; color: var(--white); }
+.pair .human { background: var(--action); }
+.pair .ai { background: var(--kardo); }
+.pair strong { display: block; font-weight: 600; }
+.note { margin-top: 3rem; font-size: .875rem; color: var(--steel); }
+@media (max-width: 40rem) { main { padding: 2rem 1rem 3rem; } </style>
+</head>
+<body>
+
+<main>
+  <div class="screens">
+
+    <section class="screen" aria-label="Pantalla de búsqueda">
+      <div class="bar"><span class="wordmark">Kardo</span><button class="link" type="button">Entrar</button></div>
+      <h1>¿Qué pieza necesita tu carro?</h1>
+      <label class="field">Tu carro<input type="text" value="Toyota Corolla 2014, 1.8 L"></label>
+      <label class="field">Pieza<input type="text" placeholder="Filtro de aceite, o su código"></label>
+      <button class="button" type="button">Buscar pieza</button>
+      <button class="link push" type="button">No sé cómo se llama la pieza</button>
+    </section>
+
+    <section class="screen" aria-label="Pantalla de resultado">
+      <div class="bar"><span class="wordmark">Kardo</span><button class="link" type="button">Guardar</button></div>
+      <p class="part-code">OC340</p>
+      <p class="part-name">Filtro de aceite MAHLE</p>
+      <p class="fit"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Le queda a tu Corolla 2014</p>
+      <p class="source">Catálogo MAHLE 2025, página 57</p>
+      <h2>También sirven</h2>
+      <ul class="codes">
+        <li><span>FRAM</span><code>PH4967</code></li>
+        <li><span>Toyota</span><code>90915-YZZF2</code></li>
+      </ul>
+      <button class="button push" type="button">Ver en Amazon</button>
+    </section>
+
+    <section class="screen" aria-label="Pantalla de conversación">
+      <div class="bar"><span class="wordmark">Kardo</span><button class="link" type="button">Conversaciones</button></div>
+      <p class="said">Me toca cambiarle el filtro de aceite al carro y no sé cuál comprar. Es un Corolla 2014.</p>
+      <div class="reply">
+        <p class="name">Kardo</p>
+        <p>Con eso me basta. Pedí el <code>OC340</code>, de MAHLE.</p>
+        <p class="fit"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Le queda a tu carro</p>
+        <button class="link" type="button">Ver la pieza</button>
+      </div>
+      <p class="said">¿Y si no lo encuentro?</p>
+      <div class="reply">
+        <p class="name">Kardo</p>
+        <p>Buscá el <code>PH4967</code>, de FRAM. Hace lo mismo.</p>
+      </div>
+      <div class="compose push">
+        <label class="field">Tu mensaje<input type="text"></label>
+        <button class="button" type="button">Enviar</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="sheet">
+    <section>
+      <h2>Dos colores, dos significados</h2>
+      <div class="pair">
+        <div class="human"><strong>Lo que hacés vos</strong>Botones y enlaces</div>
+        <div class="ai"><strong>Lo que Kardo encontró</strong>Sus respuestas y el dato clave</div>
+      </div>
+      <p>Todo lo demás es blanco, grafito y gris. Si algo tiene color, se puede tocar o vale la pena leerlo.</p>
+    </section>
+    <section>
+      <h2>Así habla Kardo</h2>
+      <p>Marta me escribió desde el parqueo de una venta de repuestos. Le habían pedido un filtro de aceite y no sabía cuál llevar. Le hice una sola pregunta: ¿qué carro tenés? Un Corolla 2014, me dijo.</p>
+      <p>Con eso bastó. El filtro de aceite es la pieza que mantiene limpio el aceite del motor, y cada carro usa el suyo. Al de ella le queda el OC340. Lo dice el catálogo de MAHLE, en la página 57.</p>
+      <p>No lo tenían, así que le di otro código: PH4967, de FRAM. Hace lo mismo. Marta lo pidió, pagó y se fue. Nunca tuvo que aprender de mecánica.</p>
+    </section>
+  </div>
+
+  <p class="note">Muestra de marca. Los códigos son del catálogo de filtros MAHLE México 2025; la historia de Marta es inventada.</p>
+</main>
+
+</body>
+</html>

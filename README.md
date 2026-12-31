@@ -60,7 +60,8 @@ python .tools/start-production.py    # simulación de producción, en Kubernetes
 | [docs/plans/](docs/plans/) | Planes de implementación |
 | [docs/architecture/diagrams/](docs/architecture/diagrams/) | Diagramas en SVG y PNG |
 | [.claude/CLAUDE.md](.claude/CLAUDE.md) | Reglas de trabajo y equipo de agentes |
-| [.claude/DECISIONS.md](.claude/DECISIONS.md) | Decisiones y sus motivos |
+| [docs/architecture/ADR.md](docs/architecture/ADR.md) | Alcance, arquitectura y decisiones |
+| [.claude/DECISIONS.md](.claude/DECISIONS.md) | Acuerdos sobre la forma de trabajo |
 | [.claude/GLOSSARY.md](.claude/GLOSSARY.md) | Vocabulario común |
 | [.tools/](.tools/README.md) | Scripts de uso diario y de pruebas |
 

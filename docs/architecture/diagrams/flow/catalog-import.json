@@ -1,0 +1,52 @@
+{
+  "type": "flow",
+  "title": "Catalog import: from a PDF or NHTSA to stored data and events",
+  "nodes": [
+    { "id": "user", "kind": "lane", "label": "User", "children": [
+      {"id":"u","kind":"io","color":"white","label":"Team member runs the import of one source"} ] },
+    { "id": "services", "kind": "lane", "label": "Services", "children": [
+      {"id":"store","kind":"process","color":"blue","label":"Catalog: store data with source and page, plus events (outbox)"},
+      {"id":"norm","kind":"process","color":"blue","label":"Catalog: normalize vehicles and part codes"},
+      {"id":"lib","kind":"process","color":"blue","label":"Library: update its part copy"},
+      {"id":"extract","kind":"process","color":"blue","label":"Catalog: extract rows and where each one came from"},
+      {"id":"valid","kind":"decision","color":"yellow","label":"Catalog: is the row valid?"},
+      {"id":"veh","kind":"process","color":"blue","label":"Vehicle and AI: each updates its own variant copy"},
+      {"id":"reject","kind":"process","color":"red","label":"Catalog: reject the row and report it"} ] },
+    { "id": "broker", "kind": "lane", "label": "Broker (RabbitMQ)", "children": [
+      {"id":"variant","kind":"document","color":"purple","label":"catalog.vehicle-variant.published.v1"},
+      {"id":"part","kind":"document","color":"purple","label":"catalog.part.published.v1"} ] },
+    { "id": "data", "kind": "lane", "label": "Data", "children": [
+      {"id":"minio","kind":"datastore","color":"orange","label":"MinIO\n(catalog PDFs only)"},
+      {"id":"db","kind":"datastore","color":"orange","label":"Catalog database\n(parts, vectors, fitments, sources, outbox)"} ] },
+    { "id": "external", "kind": "lane", "label": "External", "children": [
+      {"id":"nhtsa","kind":"process","color":"gray","label":"NHTSA\n(vehicle data)"},
+      {"id":"gemini","kind":"process","color":"gray","label":"Gemini\n(part descriptions only)"} ] }
+  ],
+  "edges": [
+    {"from":"u","to":"extract","label":"1. PDF or NHTSA"},
+    {"from":"gemini","to":"gemini","color":"none"},
+    {"from":"valid","to":"reject","label":"6. No"},
+    {"from":"extract","to":"nhtsa","label":"2. NHTSA only:\nask for vehicles"},
+    {"from":"store","to":"variant","kind":"async","label":"10a."},
+    {"from":"gemini","to":"store","back":true,"label":"8. Vectors, or an\nerror: the part is\nsaved without one"},
+    {"from":"variant","to":"db","color":"none"},
+    {"from":"nhtsa","to":"extract","back":true,"label":"3. Vehicle data"},
+    {"from":"variant","to":"veh","kind":"async","back":true,"label":"11a."},
+    {"from":"gemini","to":"gemini","color":"none"},
+    {"from":"part","to":"lib","kind":"async","back":true,"label":"11b."},
+    {"from":"reject","to":"u","back":true,"label":"7. Rejected rows"},
+    {"from":"store","to":"u","back":true,"label":"10c. Import summary"},
+    {"from":"valid","to":"store","label":"6. Yes"},
+    {"from":"variant","to":"minio","color":"none"},
+    {"from":"store","to":"db","label":"9. Save"},
+    {"from":"gemini","to":"gemini","color":"none"},
+    {"from":"db","to":"nhtsa","color":"none"},
+    {"from":"db","to":"db","color":"none"},
+    {"from":"extract","to":"norm","label":"4. Rows"},
+    {"from":"norm","to":"part","color":"none"},
+    {"from":"store","to":"part","kind":"async","label":"10b."},
+    {"from":"extract","to":"minio","label":"2. PDF only:\nkeep the file"},
+    {"from":"norm","to":"valid","label":"5."},
+    {"from":"store","to":"gemini","label":"7. Descriptions"}
+  ]
+}

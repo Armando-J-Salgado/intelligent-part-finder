@@ -1,0 +1,96 @@
+{
+  "type": "c4",
+  "title": "Kardo: system context",
+  "nodes": [
+    {
+      "id": "user",
+      "kind": "person",
+      "label": "User",
+      "description": "Looks for parts for a car"
+    },
+    {
+      "id": "team",
+      "kind": "person",
+      "label": "Team member",
+      "description": "Imports parts catalogs"
+    },
+    {
+      "id": "kardo",
+      "kind": "system",
+      "label": "Kardo",
+      "description": "Finds automotive parts, shows the evidence of their compatibility and links to shops"
+    },
+    {
+      "id": "amazon",
+      "kind": "system",
+      "external": true,
+      "label": "Amazon",
+      "description": "Online shop. Kardo never calls it"
+    },
+    {
+      "id": "nhtsa",
+      "kind": "system",
+      "external": true,
+      "label": "NHTSA",
+      "description": "Public vehicle data"
+    },
+    {
+      "id": "tavily",
+      "kind": "system",
+      "external": true,
+      "label": "Tavily",
+      "description": "Web search, limited to amazon.com"
+    },
+    {
+      "id": "gemini",
+      "kind": "system",
+      "external": true,
+      "label": "Gemini",
+      "description": "Language and embedding models"
+    },
+    {
+      "id": "email",
+      "kind": "system",
+      "external": true,
+      "label": "Email server",
+      "description": "Delivers account emails"
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "kardo",
+      "label": "Searches parts, manages vehicles,\nchats with the agent\n[HTTPS]"
+    },
+    {
+      "from": "team",
+      "to": "kardo",
+      "label": "Imports catalogs\n[script]"
+    },
+    {
+      "from": "user",
+      "to": "amazon",
+      "label": "Opens a shop link\n[HTTPS]"
+    },
+    {
+      "from": "kardo",
+      "to": "nhtsa",
+      "label": "Gets vehicles\n[HTTPS]"
+    },
+    {
+      "from": "kardo",
+      "to": "tavily",
+      "label": "Sends part codes\n[HTTPS]"
+    },
+    {
+      "from": "kardo",
+      "to": "gemini",
+      "label": "Sends text and vehicle data,\nno personal information\n[HTTPS]"
+    },
+    {
+      "from": "kardo",
+      "to": "email",
+      "label": "Sends account\nemails\n[SMTP]"
+    }
+  ]
+}

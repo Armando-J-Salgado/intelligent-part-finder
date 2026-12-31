@@ -1,0 +1,39 @@
+{
+  "type": "flow",
+  "title": "Saved parts: save, list and remove using Library's own copies",
+  "nodes": [
+    { "id": "user", "kind": "lane", "label": "User", "children": [
+      {"id":"u","kind":"io","color":"white","label":"Save, list or remove a part"} ] },
+    { "id": "site", "kind": "lane", "label": "Site", "children": [
+      {"id":"s","kind":"process","color":"green","label":"Saved parts"} ] },
+    { "id": "gateway", "kind": "lane", "label": "Gateway (Kong)", "children": [
+      {"id":"k","kind":"process","color":"yellow","label":"Check the access token by itself, without calling Identity"} ] },
+    { "id": "services", "kind": "lane", "label": "Services", "children": [
+      {"id":"cat","kind":"process","color":"blue","label":"Catalog: publish a part"},
+      {"id":"copy","kind":"process","color":"blue","label":"Library: update its part and offer copies"},
+      {"id":"mkt","kind":"process","color":"blue","label":"Marketplace: publish the links found"},
+      {"id":"lib","kind":"process","color":"blue","label":"Library: save (note encrypted with the user's key), list or remove (sets deleted_at), without asking other services"} ] },
+    { "id": "broker", "kind": "lane", "label": "Broker (RabbitMQ)", "children": [
+      {"id":"offers","kind":"document","color":"purple","label":"marketplace.offer-search.completed.v1"},
+      {"id":"part","kind":"document","color":"purple","label":"catalog.part.published.v1"} ] },
+    { "id": "data", "kind": "lane", "label": "Data", "children": [
+      {"id":"db","kind":"datastore","color":"orange","label":"Library database\n(saved parts, user keys, part copy, offer copy)"} ] }
+  ],
+  "edges": [
+    {"from":"offers","to":"copy","kind":"async","back":true,"label":"2b."},
+    {"from":"u","to":"s","label":"4. Action"},
+    {"from":"k","to":"lib","label":"6. Request"},
+    {"from":"cat","to":"part","kind":"async","label":"1a. Publish (outbox)"},
+    {"from":"lib","to":"db","label":"7. Read or write"},
+    {"from":"s","to":"k","color":"none"},
+    {"from":"part","to":"copy","kind":"async","back":true,"label":"2a."},
+    {"from":"s","to":"k","label":"5. Save, list or remove\n+ access token"},
+    {"from":"copy","to":"db","label":"3. Save copies"},
+    {"from":"db","to":"offers","color":"none"},
+    {"from":"s","to":"u","back":true,"label":"11. Saved parts"},
+    {"from":"db","to":"lib","back":true,"label":"8. Saved parts\nand links"},
+    {"from":"lib","to":"k","back":true,"label":"9. List, or confirmation"},
+    {"from":"k","to":"s","back":true,"label":"10. Result"},
+    {"from":"mkt","to":"offers","kind":"async","label":"1b. Publish (outbox)"}
+  ]
+}

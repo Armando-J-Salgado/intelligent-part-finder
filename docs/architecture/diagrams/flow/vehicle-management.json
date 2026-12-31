@@ -1,0 +1,40 @@
+{
+  "type": "flow",
+  "title": "Vehicle management: create, edit and delete a vehicle",
+  "nodes": [
+    { "id": "user", "kind": "lane", "label": "User", "children": [
+      {"id":"u","kind":"io","color":"white","label":"Add, edit or delete a vehicle"} ] },
+    { "id": "site", "kind": "lane", "label": "Site", "children": [
+      {"id":"s","kind":"process","color":"green","label":"My vehicles"} ] },
+    { "id": "gateway", "kind": "lane", "label": "Gateway (Kong)", "children": [
+      {"id":"k","kind":"process","color":"yellow","label":"Check the access token by itself, without calling Identity"} ] },
+    { "id": "services", "kind": "lane", "label": "Services", "children": [
+      {"id":"v","kind":"process","color":"blue","label":"Vehicle: apply the change, with nickname and VIN encrypted with the user's key, and save its event with it (outbox)"},
+      {"id":"ai","kind":"process","color":"blue","label":"AI: add, update or forget its vehicle copy"},
+      {"id":"lib","kind":"process","color":"blue","label":"Library: forget the vehicle, keep the saved part"} ] },
+    { "id": "broker", "kind": "lane", "label": "Broker (RabbitMQ)", "children": [
+      {"id":"created","kind":"document","color":"purple","label":"vehicle.vehicle.created.v1\n(identifiers only)"},
+      {"id":"updated","kind":"document","color":"purple","label":"vehicle.vehicle.updated.v1\n(identifiers only)"},
+      {"id":"deleted","kind":"document","color":"purple","label":"vehicle.vehicle.deleted.v1\n(identifiers only)"} ] },
+    { "id": "data", "kind": "lane", "label": "Data", "children": [
+      {"id":"db","kind":"datastore","color":"orange","label":"Vehicle database\n(vehicles, user keys, variant copy, outbox)"} ] }
+  ],
+  "edges": [
+    {"from":"u","to":"s","label":"1. Change"},
+    {"from":"s","to":"k","color":"none"},
+    {"from":"s","to":"k","label":"2. Create, edit or delete\n+ access token"},
+    {"from":"k","to":"v","label":"3. Request"},
+    {"from":"v","to":"k","back":true,"label":"5a. Saved vehicle, or\ndeletion confirmed"},
+    {"from":"k","to":"s","back":true,"label":"6a. Result"},
+    {"from":"s","to":"u","back":true,"label":"7a. Updated\nvehicle list"},
+    {"from":"v","to":"db","label":"4. Change +\nevent"},
+    {"from":"v","to":"created","kind":"async","label":"5b. On create"},
+    {"from":"v","to":"updated","kind":"async","label":"5b. On edit"},
+    {"from":"v","to":"deleted","kind":"async","label":"5b. On delete"},
+    {"from":"created","to":"ai","kind":"async","back":true,"label":"6b."},
+    {"from":"updated","to":"ai","kind":"async","back":true,"label":"6b."},
+    {"from":"deleted","to":"ai","kind":"async","back":true,"label":"6b."},
+    {"from":"deleted","to":"lib","kind":"async","back":true,"label":"6b."},
+    {"from":"created","to":"db","color":"none"}
+  ]
+}

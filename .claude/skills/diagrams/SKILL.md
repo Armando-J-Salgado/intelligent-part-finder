@@ -51,10 +51,15 @@ estándar y produce `.svg` y `.png` junto al `.json`. No escribas SVG a mano.
 | --- | --- | --- |
 | `er` | `entity` con `fields: [{ key, name, type }]`; `key` es `PK`, `FK`, `UK` o una lista | |
 | `flow` | `start`, `end`, `process`, `subprocess`, `decision`, `io`, `document`, `datastore` | `lane` (responsable) |
-| `usecase` | `actor`, `usecase` | `subject` (límite del sistema) |
-| `c4` | `person`, `system`, `container`, `database`, `component`; con `tech`, `description`, `external: true` | `boundary` |
+| `usecase` | `actor`, `usecase`, `external` | `subject` (límite del sistema) |
+| `c4` | `person`, `system`, `container`, `database`, `component`; con `tech`, `description`, `external: true` | `boundary`, `boundary-top` |
 | `class` | `class`, `abstract`, `interface`, `enum`; con `attributes`, `methods`, `stereotype` | |
 | `aws` | `icon` con `icon: "Lambda"` y `description` | `aws-cloud`, `aws-account`, `region`, `az`, `vpc`, `public-subnet`, `private-subnet`, `security-group`, `auto-scaling`, `datacenter`, `group` |
+
+En casos de uso, las personas son `actor` (monigote) y los sistemas son `external` (rectángulo con «system»).
+
+El rótulo de un límite va abajo a la izquierda. Si una línea lo cruza, pártelo en dos con `\n`; si por abajo salen
+varias, usa `boundary-top`, que lo pone arriba.
 
 `color` cambia el color de figuras de flujo, casos de uso, entidades y clases: `blue`, `green`, `yellow`, `red`, `purple`,
 `orange`, `gray`, `white`.

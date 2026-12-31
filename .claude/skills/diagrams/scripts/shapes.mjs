@@ -43,7 +43,8 @@ const reachEllipse = reachOutline(t => 1 - Math.sqrt(Math.max(0, 1 - t * t)));
 
 function labeled(outline, defaults) {
   const { color, padX = 20, padY = 14, minW = 120, minH = 50, scale = 1, wrapAt = 170 } = defaults;
-  const label = node => lines(node.label, wrapAt, { size: 13, color: INK });
+  const stereotype = defaults.stereotype ? [{ text: `«${defaults.stereotype}»`, size: 11, color: '#555' }] : [];
+  const label = node => [...stereotype, ...lines(node.label, wrapAt, { size: 13, color: INK })];
   return {
     reach: defaults.reach,
     size: node => ({
@@ -66,6 +67,7 @@ const cylinder = ({ x, y, w, h }, fill, stroke, ry = 9) =>
   path(`M${x} ${y + ry}a${w / 2} ${ry} 0 0 0 ${w} 0`, 'none', stroke);
 
 const outlines = {
+  box: (b, f, s) => rect(b, f, s),
   process: (b, f, s) => rect(b, f, s, 'rx="6"'),
   terminal: (b, f, s) => rect(b, f, s, `rx="${b.h / 2}"`),
   decision: ({ x, y, w, h }, f, s) =>
@@ -245,6 +247,7 @@ export const SHAPES = {
   datastore: labeled(outlines.datastore, { color: 'orange', padY: 20, shift: 6 }),
   // Casos de uso
   actor: captioned({ w: 36, h: 62 }, stickFigure),
+  external: labeled(outlines.box, { color: 'gray', minW: 130, stereotype: 'system' }),
   usecase: labeled(outlines.ellipse, { color: 'blue', scale: 1.25, padX: 18, padY: 13, wrapAt: 140, reach: reachEllipse }),
   // Entidad relación y clases (C4 nivel código)
   entity,
@@ -253,11 +256,11 @@ export const SHAPES = {
   interface: umlClass,
   enum: umlClass,
   // C4
-  person: c4('Persona', '#08427b', '#ffffff', 'person'),
-  system: c4('Sistema', '#1168bd', '#ffffff'),
-  container: c4('Contenedor', '#438dd5', '#ffffff'),
-  database: c4('Contenedor', '#438dd5', '#ffffff', 'cylinder'),
-  component: c4('Componente', '#85bbf0', '#0b2a4a'),
+  person: c4('Person', '#08427b', '#ffffff', 'person'),
+  system: c4('Software system', '#1168bd', '#ffffff'),
+  container: c4('Container', '#438dd5', '#ffffff'),
+  database: c4('Container', '#438dd5', '#ffffff', 'cylinder'),
+  component: c4('Component', '#85bbf0', '#0b2a4a'),
   // Nube
   icon: captioned({ w: 52, h: 52 }, (node, x, y) => iconImage(node.icon, x, y, 52)),
 };
@@ -268,6 +271,8 @@ export const CONTAINERS = {
   // UML y C4
   lane: group('#6c8ebf', { fill: '#f7faff', ink: INK, title: 'band' }),
   boundary: group('#444444', { ink: '#444444', dashed: true, title: 'bottom' }),
+  // Para límites por cuyo borde inferior salen líneas que taparían el rótulo.
+  'boundary-top': group('#444444', { ink: '#444444', dashed: true, title: 'top' }),
   subject: group('#333333', { fill: '#fcfcfc', ink: INK, title: 'center' }),
   // Grupos oficiales de AWS
   'aws-cloud': group('#232f3e', { icon: 'AWSCloudlogo' }),
@@ -283,16 +288,37 @@ export const CONTAINERS = {
   group: group('#7d8998', { dashed: true, title: 'center' }),
 };
 
-export function drawContainer(node, b) {
+const TITLE_LINE = 16;
+const titleRows = node => (node.tech ? `${node.label} [${node.tech}]` : node.label).split('\n');
+
+const TITLE_MARGIN = 12;
+const TITLE_GAP = 8;
+export const BAND_HEIGHT = 28;
+
+// Primer lugar de la franja donde cabe el título sin que lo cruce una línea.
+// crossings son los tramos [desde, hasta] que ocupan las líneas en esa franja.
+export function freeTitleX(b, width, crossings) {
+  const start = b.x + TITLE_MARGIN;
+  const fits = x =>
+    x + width <= b.x + b.w - TITLE_GAP &&
+    crossings.every(([from, to]) => to <= x - TITLE_GAP || from >= x + width + TITLE_GAP);
+  const candidates = [start, ...crossings.map(([, to]) => to + TITLE_GAP).filter(x => x > start)];
+  return candidates.sort((one, other) => one - other).find(fits) ?? start;
+}
+
+export function drawContainer(node, b, crossings = []) {
   const style = CONTAINERS[node.kind];
   const dash = style.dashed ? 'stroke-dasharray="7 4"' : '';
   const label = node.tech ? `${node.label} [${node.tech}]` : node.label;
   const text = { size: 13, bold: true, color: style.ink };
   let out = rect(b, style.fill, style.stroke, dash);
   if (style.title === 'band') {
-    out += rect({ ...b, h: 28 }, '#dae8fc', style.stroke) + textLine(label, b.x + 12, b.y + 19, { ...text, anchor: 'start' });
-  } else if (style.title === 'bottom') {
-    out += textLine(label, b.x + 12, b.y + b.h - 12, { ...text, anchor: 'start' });
+    const x = freeTitleX(b, measure(label, text.size, true), crossings);
+    out += rect({ ...b, h: BAND_HEIGHT }, '#dae8fc', style.stroke) + textLine(label, x, b.y + 19, { ...text, anchor: 'start' });
+  } else if (style.title === 'bottom' || style.title === 'top') {
+    const rows = titleRows(node);
+    const first = style.title === 'top' ? b.y + 19 : b.y + b.h - 12 - (rows.length - 1) * TITLE_LINE;
+    out += rows.map((row, i) => textLine(row, b.x + 12, first + i * TITLE_LINE, { ...text, anchor: 'start' })).join('');
   } else if (style.title === 'center') {
     out += textLine(label, b.x + b.w / 2, b.y + 20, text);
   } else {
@@ -303,4 +329,4 @@ export function drawContainer(node, b) {
 }
 
 export const containerTitleWidth = node =>
-  measure(`${node.label} ${node.tech ?? ''}`, 13, true) + 60;
+  Math.max(...titleRows(node).map(row => measure(row, 13, true))) + 60;

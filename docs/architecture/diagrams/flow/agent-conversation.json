@@ -1,0 +1,53 @@
+{
+  "type": "flow",
+  "title": "Agent conversation: one message, tools through events",
+  "nodes": [
+    { "id": "user", "kind": "lane", "label": "User", "children": [
+      {"id":"u","kind":"io","color":"white","label":"Ask the agent (signed in)"} ] },
+    { "id": "site", "kind": "lane", "label": "Site", "children": [
+      {"id":"s","kind":"process","color":"green","label":"Chat"} ] },
+    { "id": "gateway", "kind": "lane", "label": "Gateway (Kong)", "children": [
+      {"id":"k","kind":"process","color":"yellow","label":"Check the access token by itself, without calling Identity"} ] },
+    { "id": "services", "kind": "lane", "label": "Services", "children": [
+      {"id":"cat","kind":"process","color":"blue","label":"Catalog: search the parts"},
+      {"id":"ai","kind":"process","color":"blue","label":"AI: save the message encrypted with the user's key, remove typed emails and VINs, ask Gemini which tool to use"},
+      {"id":"reply","kind":"process","color":"blue","label":"AI: wait up to 10 s for each answer, reply with what arrived and save the reply encrypted"},
+      {"id":"mkt","kind":"process","color":"blue","label":"Marketplace: search store links"} ] },
+    { "id": "broker", "kind": "lane", "label": "Broker (RabbitMQ)", "children": [
+      {"id":"links","kind":"document","color":"purple","label":"marketplace.offer-search.completed.v1"},
+      {"id":"parts","kind":"document","color":"purple","label":"catalog.part-search.completed.v1"},
+      {"id":"asked","kind":"document","color":"purple","label":"ai.part-search.requested.v1"} ] },
+    { "id": "data", "kind": "lane", "label": "Data", "children": [
+      {"id":"db","kind":"datastore","color":"orange","label":"AI database\n(encrypted messages and tool calls, vehicle copies, user keys)"} ] },
+    { "id": "external", "kind": "lane", "label": "External", "children": [
+      {"id":"gemini","kind":"process","color":"gray","label":"Gemini\n(never receives name, email or VIN)"} ] }
+  ],
+  "edges": [
+    {"from":"db","to":"ai","back":true,"label":"5. Make, model,\nyear, engine"},
+    {"from":"parts","to":"mkt","kind":"async","back":true,"label":"11a."},
+    {"from":"reply","to":"reply","color":"none"},
+    {"from":"asked","to":"cat","kind":"async","back":true,"label":"9."},
+    {"from":"s","to":"k","color":"none"},
+    {"from":"ai","to":"asked","kind":"async","label":"8. Publish (outbox)"},
+    {"from":"links","to":"gemini","color":"none"},
+    {"from":"parts","to":"reply","kind":"async","back":true,"label":"11b. Parts"},
+    {"from":"s","to":"u","back":true,"label":"18. Answer"},
+    {"from":"gemini","to":"reply","back":true,"label":"15. Reply text"},
+    {"from":"asked","to":"db","color":"none"},
+    {"from":"k","to":"ai","label":"3. Message"},
+    {"from":"k","to":"k","color":"none"},
+    {"from":"ai","to":"gemini","label":"6. Message without\nemails or VINs + make,\nmodel, year, engine"},
+    {"from":"ai","to":"db","label":"4. Save encrypted\nmessage, read\nvehicle copies"},
+    {"from":"s","to":"k","label":"2. Message +\naccess token"},
+    {"from":"mkt","to":"links","kind":"async","label":"12."},
+    {"from":"reply","to":"gemini","label":"14. Results found"},
+    {"from":"db","to":"gemini","color":"none"},
+    {"from":"u","to":"s","label":"1. Message"},
+    {"from":"cat","to":"parts","kind":"async","label":"10."},
+    {"from":"reply","to":"k","back":true,"label":"16. Reply with parts\nand links"},
+    {"from":"gemini","to":"ai","back":true,"label":"7. Tool to use\nand its arguments"},
+    {"from":"k","to":"s","back":true,"label":"17. Reply"},
+    {"from":"links","to":"reply","kind":"async","back":true,"label":"13. Links"},
+    {"from":"links","to":"gemini","color":"none"}
+  ]
+}

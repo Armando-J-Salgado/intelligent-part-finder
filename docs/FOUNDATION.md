@@ -5,6 +5,9 @@
 **Deployment:** Local Kubernetes Cluster  
 **Architecture:** Distributed Microservices, Event-Driven Architecture & AI Agents
 
+> Esta es la visión original. El alcance y las fuentes cambiaron el 2026-12-30: ante una diferencia, manda
+> [`architecture/ADR.md`](architecture/ADR.md). La sección 10 ya refleja las fases vigentes.
+
 ---
 
 ## 1. Project Overview
@@ -348,45 +351,41 @@ Se definirán métricas cuantitativas y escenarios de prueba antes de implementa
 
 ## 10. Development Scope
 
-### Phase 1: Foundation
+### Phase 1: Design and Foundations
 
-- Definir modelos de dominio y contratos.
-- Crear repositorio y estructura de servicios.
-- Configurar cluster Kubernetes local.
-- Configurar Helm, Gateway y bases de datos.
-- Implementar autenticación y gestión de vehículos.
+- Diagramas entidad relación, de flujo, C4 y de nube simulada.
+- Documento formal de arquitectura, marca y SEO.
+- Aplicaciones creadas, cada una funcionando de forma independiente, con CI/CD.
 
-### Phase 2: Core Discovery
+### Phase 2: Accounts and Vehicles
 
-- Construir catálogo local.
-- Integrar NHTSA.
-- Implementar búsqueda de repuestos.
-- Incorporar verificación de compatibilidad.
-- Validar integración comercial con eBay.
+- Registro, inicio de sesión, recuperación de contraseña y perfil.
+- Gestión de vehículos.
+- Kong, RabbitMQ, Outbox e idempotencia.
 
-### Phase 3: AI Integration
+### Phase 3: Catalog
 
-- Implementar agente y herramientas.
-- Incorporar RAG.
-- Implementar historial conversacional.
-- Incorporar identificación por fotografías.
-- Desarrollar comparación de ofertas.
+- Importación de catálogos de filtros y después de frenos.
+- Búsqueda por nombre, código o descripción, compatibilidad y equivalencias.
 
-### Phase 4: Distributed Systems
+### Phase 4: Offers and Library
 
-- Implementar RabbitMQ y eventos de dominio.
-- Aplicar Outbox e idempotencia.
-- Incorporar observabilidad distribuida.
-- Configurar despliegues canary.
-- Ejecutar pruebas de fallos, carga y recuperación.
+- Enlaces a tiendas en línea mediante un buscador.
+- Repuestos guardados.
 
-### Phase 5: Evaluation
+### Phase 5: Agent and Landing
 
-- Evaluar precisión funcional.
-- Medir comportamiento distribuido.
-- Comparar estrategias de despliegue.
-- Documentar decisiones arquitectónicas y trade-offs.
-- Presentar resultados reproducibles del capstone.
+- Agente conversacional con herramientas e historial.
+- Página de presentación.
+
+### Phase 6: Production Simulation
+
+- Kubernetes con Helm y observabilidad.
+- Actualización canary con vuelta atrás. Cierra el MVP.
+
+### After the MVP
+
+- Fotografías, luces, tiendas nacionales, WhatsApp, precios, enlaces compartidos y asistencia mecánica.
 
 ---
 
