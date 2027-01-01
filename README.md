@@ -71,12 +71,26 @@ data model, flows and decision records.
 | [docs/architecture/](docs/architecture/) | Architecture document and its diagrams |
 | [docs/brand/](docs/brand/) | Voice, colors, fonts, interface and SEO |
 | [docs/plans/](docs/plans/) | Implementation plans |
-| [docs/FOUNDATION.md](docs/FOUNDATION.md) | Original vision, in Spanish. The architecture document replaces it where they differ |
+| [docs/FOUNDATION.md](docs/FOUNDATION.md) | Short vision of the project. The architecture document wins |
 | [.tools/](.tools/README.md) | Scripts for daily use |
 | [.claude/](.claude/) | Rules, agents and skills for Claude Code, in Spanish |
 
 The team works in Spanish. These files record the current state: the [task board](docs/IMPLEMENTATION_LEDGER.md) and the
 [handoff](docs/HANDOFF.md).
+
+## Checks and publishing
+
+Every pull request to `main` or `development` runs the CI. Fast checks go first: secret scanning, linters, type checks
+and unit tests. Then come CodeQL, the image builds, the vulnerability scan and the component list (SBOM). A security
+gate decides whether the pull request can be merged.
+
+When a change reaches `main`, the CD publishes each application that changed. It pushes its image to GitHub Container
+Registry and creates a release with its SBOM. It deploys nothing: deployment arrives in phase 6.
+
+## Adding a data source
+
+A new catalog or shop source needs its own adapter, in the feature that reads it, enabled by configuration. Uploading a
+file is not enough. The steps are in [FOUNDATION.md](docs/FOUNDATION.md#adding-a-data-source).
 
 ## Running the system
 

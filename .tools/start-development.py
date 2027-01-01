@@ -1,4 +1,4 @@
-"""Levanta el entorno de desarrollo: python .tools/start-development.py [--reset]"""
+"""Starts the development environment: python .tools/start-development.py [--reset]"""
 
 from lib.environment import Environment, Step, main
 

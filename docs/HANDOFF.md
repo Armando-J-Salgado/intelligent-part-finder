@@ -33,22 +33,21 @@ lo pida. Las ramas ya unidas se conservan hasta la siguiente versión estable en
 
 ## Siguientes pasos
 
-1. Hacer la tarea 11 del plan, la documentación en inglés, con `context-manager`.
-2. Hacer la tarea 12, la revisión final, con `reviewer`.
-3. Unir `development` a `main`, cuando el usuario lo apruebe. Es la primera prueba real de la publicación: saldrán las
+1. Terminar la tarea 12, la revisión final, con `reviewer`. Sus hallazgos los corrige `coder`.
+2. Unir `development` a `main`, cuando el usuario lo apruebe. Es la primera prueba real de la publicación: saldrán las
    siete aplicaciones. Comprobar los permisos, las versiones y si los paquetes quedaron públicos.
-4. Con esa versión comprobada, borrar las ramas `feature/` ya unidas, según la regla de `.claude/DECISIONS.md`.
+3. Con esa versión comprobada, borrar las ramas `feature/` ya unidas, según la regla de `.claude/DECISIONS.md`.
+4. Planificar la segunda fase: cuentas y vehículos.
 
 A cargo del usuario:
 
 - Antes de la segunda fase: configurar Mailtrap y el SMTP de Gmail. **Hay que pedírselo antes de empezarla.**
 - Antes de la cuarta y la quinta: claves de Tavily y Gemini, guardadas en un `.env`, nunca en el chat.
-- **Ya se puede hacer:** exigir `security-gate` en las reglas de GitHub para `main` y `development`.
 
 ## Qué leer para continuar
 
 - `docs/plans/2026-12-30-phase-1-design-and-foundations.md`: el plan actual. Para empezar bastan las restricciones
-  globales, la estructura del repositorio y las tareas 11 y 12.
+  globales, la estructura del repositorio y la tarea 12.
 - `docs/architecture/ADR.md`: alcance y arquitectura. Manda sobre `docs/FOUNDATION.md`. Leer solo la sección que haga
   falta.
 
@@ -67,7 +66,6 @@ A cargo del usuario:
 - Tavily y Gemini no se han probado con cuentas reales.
 - Antes de publicar el sitio: aviso de privacidad, y que alguien con formación legal confirme la lectura de la ley de
   datos personales.
-- Quedan en español `docs/FOUNDATION.md` y `.tools/`, que se traducen en la tarea 11.
 - Si otro programa escucha en todas las direcciones en un puerto del 3000 al 3006, el entorno diario arranca sin avisar.
   Las direcciones `127.0.0.1` que muestra el script llevan a Kardo; `localhost` podría llevar al otro programa.
 
@@ -75,4 +73,4 @@ A cargo del usuario:
 
 Formato: una línea por pregunta que empiece con `- [ ]`.
 
-Ninguna por ahora.
+- [ ] ¿De dónde salen las marcas, modelos y motores para agregar un vehículo en la segunda fase, si su importación está en la tercera?

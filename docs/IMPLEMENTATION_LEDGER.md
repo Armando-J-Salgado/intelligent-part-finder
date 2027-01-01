@@ -17,5 +17,5 @@ reemplaza por las tareas del nuevo.
 | Entorno diario con Docker Compose | Terminado | coder | Unido a `development` |
 | CI con puerta de seguridad | Terminado | coder | Unido a `development`; comprobada en GitHub |
 | CD simulado | En revisión | coder | Comprobado en local; falta la primera unión a `main` |
-| Documentación en inglés | Pendiente | context-manager | README al día; faltan la visión y los comentarios de `.tools/` |
-| Revisión final de la fase | Pendiente | reviewer | |
+| Documentación en inglés | Terminado | context-manager | README, visión y `.tools/` |
+| Revisión final de la fase | En progreso | reviewer | Desde una copia limpia |
