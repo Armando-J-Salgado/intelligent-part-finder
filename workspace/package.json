@@ -11,7 +11,7 @@
     "format": "cd .. && prettier --config workspace/.prettierrc.json --ignore-path .gitignore --ignore-path workspace/.prettierignore --write --list-different .",
     "format:check": "cd .. && prettier --config workspace/.prettierrc.json --ignore-path .gitignore --ignore-path workspace/.prettierignore --check .",
     "typecheck": "pnpm -r run typecheck",
-    "test": "pnpm -r run test",
+    "test": "pnpm -r run test && cd .. && node --test \".github/scripts/*.test.mjs\"",
     "build": "pnpm -r run build"
   },
   "devDependencies": {

@@ -15,7 +15,7 @@ reemplaza por las tareas del nuevo.
 | Base del repositorio y servicio de identidad | Terminado | coder | Unido a `development` |
 | Los otros cinco servicios y el sitio | Terminado | coder | Unido a `development` |
 | Entorno diario con Docker Compose | Terminado | coder | Unido a `development` |
-| CI con puerta de seguridad | Pendiente | coder | |
+| CI con puerta de seguridad | En revisión | coder | Comprobada en local; falta verla correr en GitHub, sin commit |
 | CD simulado | Pendiente | coder | |
 | Documentación en inglés | Pendiente | context-manager | README al día; faltan la visión y los comentarios de `.tools/` |
 | Revisión final de la fase | Pendiente | reviewer | |
