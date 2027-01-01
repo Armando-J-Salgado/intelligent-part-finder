@@ -11,6 +11,11 @@ COPY . .
 RUN pnpm build
 
 FROM node:24-alpine
+# Takes the security fixes that the base image does not have yet. The application runs with node alone, so npm, Corepack
+# and Yarn would only add packages to patch.
+RUN apk upgrade --no-cache \
+  && rm -rf /usr/local/lib/node_modules /opt/yarn-* \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
 # The standalone server listens on HOSTNAME, which Docker otherwise sets to the container id.
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
 WORKDIR /app

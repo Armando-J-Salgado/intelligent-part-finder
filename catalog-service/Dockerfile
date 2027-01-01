@@ -14,6 +14,11 @@ FROM base AS production-dependencies
 RUN pnpm install --frozen-lockfile --prod
 
 FROM node:24-alpine
+# Takes the security fixes that the base image does not have yet. The application runs with node alone, so npm, Corepack
+# and Yarn would only add packages to patch.
+RUN apk upgrade --no-cache \
+  && rm -rf /usr/local/lib/node_modules /opt/yarn-* \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=production-dependencies /app/node_modules node_modules
