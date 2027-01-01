@@ -14,8 +14,8 @@ reemplaza por las tareas del nuevo.
 | Marca y SEO | Terminado | orchestrator | Aprobada: rojo de carreras y Newsreader |
 | Base del repositorio y servicio de identidad | Terminado | coder | Unido a `development` |
 | Los otros cinco servicios y el sitio | Terminado | coder | Unido a `development` |
-| Entorno diario con Docker Compose | Pendiente | coder | |
+| Entorno diario con Docker Compose | Terminado | coder | Unido a `development` |
 | CI con puerta de seguridad | Pendiente | coder | |
 | CD simulado | Pendiente | coder | |
-| Documentación en inglés | Pendiente | context-manager | README listo; faltan la visión y los comentarios de `.tools/` |
+| Documentación en inglés | Pendiente | context-manager | README al día; faltan la visión y los comentarios de `.tools/` |
 | Revisión final de la fase | Pendiente | reviewer | |

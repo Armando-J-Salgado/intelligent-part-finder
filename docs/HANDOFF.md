@@ -4,8 +4,8 @@
 
 ## Dónde estamos
 
-El diseño está aprobado y las siete aplicaciones ya arrancan solas: seis servicios que responden `/health` y el sitio, con
-una portada sin estilos. Todo está comprobado y unido a `development`.
+El diseño está aprobado y las siete aplicaciones arrancan juntas con `python .tools/start-development.py`: seis servicios
+que responden `/health` y el sitio, con una portada sin estilos. Todo está comprobado y unido a `development`.
 
 ## Lo último que se hizo
 
@@ -31,9 +31,9 @@ lo pida. Las ramas ya unidas se conservan hasta la siguiente versión estable en
 
 ## Siguientes pasos
 
-1. Crear `feature/daily-environment` desde `development` y delegar en `coder` la tarea 8 del plan:
-   Docker Compose con las siete aplicaciones.
-2. Seguir con las tareas 9 a 12 en orden, cada una en su rama. El `reviewer` se llama solo en la revisión final.
+1. Crear `feature/continuous-integration` desde `development` y delegar en `coder` la tarea 9 del
+   plan: la CI con la puerta de seguridad. Cada aplicación tiene su lockfile; la CI instala todo desde `workspace/`.
+2. Seguir con las tareas 10 a 12 en orden, cada una en su rama. El `reviewer` se llama solo en la revisión final.
 
 A cargo del usuario:
 
@@ -44,7 +44,7 @@ A cargo del usuario:
 ## Qué leer para continuar
 
 - `docs/plans/2026-12-30-phase-1-design-and-foundations.md`: el plan actual. Para empezar bastan las restricciones
-  globales, la estructura del repositorio y la tarea 8.
+  globales, la estructura del repositorio y la tarea 9.
 - `docs/architecture/ADR.md`: alcance y arquitectura. Manda sobre `docs/FOUNDATION.md`. Leer solo la sección que haga
   falta.
 
@@ -57,8 +57,9 @@ A cargo del usuario:
 - Tavily y Gemini no se han probado con cuentas reales.
 - Antes de publicar el sitio: aviso de privacidad, y que alguien con formación legal confirme la lectura de la ley de
   datos personales.
-- El README ya está en inglés. Quedan en español `docs/FOUNDATION.md` y `.tools/`, que se traducen en la tarea 11. Al
-  existir código, el README necesita los comandos para levantar el sistema.
+- Quedan en español `docs/FOUNDATION.md` y `.tools/`, que se traducen en la tarea 11.
+- Si otro programa escucha en todas las direcciones en un puerto del 3000 al 3006, el entorno diario arranca sin avisar.
+  Las direcciones `127.0.0.1` que muestra el script llevan a Kardo; `localhost` podría llevar al otro programa.
 
 ## Preguntas abiertas
 
