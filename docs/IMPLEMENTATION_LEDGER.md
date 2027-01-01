@@ -18,4 +18,4 @@ reemplaza por las tareas del nuevo.
 | CI con puerta de seguridad | Terminado | coder | Unido a `development`; comprobada en GitHub |
 | CD simulado | En revisión | coder | Comprobado en local; falta la primera unión a `main` |
 | Documentación en inglés | Terminado | context-manager | README, visión y `.tools/` |
-| Revisión final de la fase | En progreso | reviewer | Desde una copia limpia |
+| Revisión final de la fase | Terminado | reviewer | Sin bloqueos; siete hallazgos corregidos |

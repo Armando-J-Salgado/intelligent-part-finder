@@ -33,15 +33,15 @@ lo pida. Las ramas ya unidas se conservan hasta la siguiente versión estable en
 
 ## Siguientes pasos
 
-1. Terminar la tarea 12, la revisión final, con `reviewer`. Sus hallazgos los corrige `coder`.
-2. Unir `development` a `main`, cuando el usuario lo apruebe. Es la primera prueba real de la publicación: saldrán las
+1. Unir `development` a `main`, cuando el usuario lo apruebe. Es la primera prueba real de la publicación: saldrán las
    siete aplicaciones. Comprobar los permisos, las versiones y si los paquetes quedaron públicos.
-3. Con esa versión comprobada, borrar las ramas `feature/` ya unidas, según la regla de `.claude/DECISIONS.md`.
-4. Planificar la segunda fase: cuentas y vehículos.
+2. Con esa versión comprobada, borrar las ramas `feature/` ya unidas, según la regla de `.claude/DECISIONS.md`.
+3. Planificar la segunda fase, cuentas y vehículos, a partir de la pregunta abierta de este documento.
 
 A cargo del usuario:
 
-- Antes de la segunda fase: configurar Mailtrap y el SMTP de Gmail. **Hay que pedírselo antes de empezarla.**
+- Mailtrap y la clave de aplicación de Gmail ya los tiene. Al empezar la segunda fase se crea `.env.example` y el usuario
+  pone los valores en su `.env`; nunca en el chat.
 - Antes de la cuarta y la quinta: claves de Tavily y Gemini, guardadas en un `.env`, nunca en el chat.
 
 ## Qué leer para continuar
@@ -56,6 +56,8 @@ A cargo del usuario:
 - No volver a ejecutar en GitHub una publicación antigua completa: publicaría código anterior como si fuera nuevo. Para
   volver atrás se revierte el cambio con un pull request.
 - La imagen de Trivy está fijada en `ci.yml` y en `cd.yml`: al actualizarla hay que cambiar los dos.
+- Ninguna prueba de `.claude/skills/` corre en la CI.
+- Una vulnerabilidad nueva en la imagen base deja en rojo la CI y la publicación hasta corregirla. Es a propósito.
 - La CI solo guarda caché dentro de cada pull request, así que la primera ejecución de cada uno empieza sin ella. Revisarlo
   si tarda demasiado.
 - El disco C: de la máquina del usuario tiene 14 GB libres de 476 (2027-01-01). Las imágenes de Docker necesitan espacio.
@@ -73,4 +75,24 @@ A cargo del usuario:
 
 Formato: una línea por pregunta que empiece con `- [ ]`.
 
-- [ ] ¿De dónde salen las marcas, modelos y motores para agregar un vehículo en la segunda fase, si su importación está en la tercera?
+- [ ] ¿De dónde salen las marcas, modelos y motores para agregar un vehículo en la fase 2, si su importación está en la 3?
+
+### Opciones para los datos de los vehículos
+
+El criterio aprobado pide elegir marca, modelo, año y motor entre los vehículos que publica Catálogo. Comprobado en la API
+de NHTSA el 2027-01-01, con las cinco marcas y el año 2014:
+
+- Da modelos por marca y año, pero **no da el motor**: solo lo devuelve al consultar un VIN.
+- Es del mercado de Estados Unidos: no aparecen Hilux, Fortuner, Picanto, Cerato, March, Tiida ni Navara.
+- Mezcla carros con motos en Honda. Se puede filtrar por tipo de vehículo.
+
+| Opción | A favor | En contra |
+| --- | --- | --- |
+| **1. Adelantar a la fase 2 solo la importación de vehículos de NHTSA, con el motor opcional (recomendada)** | No hay trabajo desechable: el adaptador, el contrato y el evento ya están en la arquitectura y solo cambian de fase. Prueba RabbitMQ con datos reales | Hasta la fase 3 no hay motor y faltan modelos de la región. Quien guarde un vehículo sin motor tendrá que completarlo, y sus compatibilidades no podrán ser «verificadas» |
+| 2. Adelantar los vehículos del catálogo de filtros MAHLE | Debería traer el motor y modelos de la región; hay que comprobarlo con el PDF | Leer el PDF es lo más difícil de la fase 3, y retrasa las cuentas. Necesita el archivo y MinIO |
+| 3. Una lista pequeña escrita a mano, cargada con el mismo comando | La más rápida, con motor y modelos locales | No viene de una fuente registrada. Hay que reemplazarla en la fase 3 sin romper los vehículos guardados |
+| 4. Pasar los vehículos a la fase 3 y dejar la 2 solo con cuentas | La fase 2 queda más corta y cada vehículo nace completo | La fase 3, ya la más grande, crece. Los eventos entre servicios se prueban más tarde |
+
+**Por qué la 1:** es la que menos retrabajo deja y mantiene el orden de las fases. Exige aceptar que el motor sea opcional,
+que la base de datos ya permite. Si para el usuario es imprescindible elegir el motor desde el principio, la alternativa es
+la 4. Al decidir, hay que ajustar los criterios de «Add a vehicle» y la tabla de fases en `docs/architecture/ADR.md`.
