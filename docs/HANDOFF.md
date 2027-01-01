@@ -4,19 +4,16 @@
 
 ## Dónde estamos
 
-El diseño está aprobado y las siete aplicaciones arrancan juntas con `python .tools/start-development.py`: seis servicios
-que responden `/health` y el sitio, con una portada sin estilos. La CI revisa cada pull request y ya corrió completa en
-GitHub, en verde. La publicación simulada está comprobada en local y se probará en GitHub con la primera unión a `main`.
-Todo eso está en `development`.
+**La fase 1 está terminada, en `main` y publicada.** El sistema está diseñado y sus siete aplicaciones arrancan con
+`python .tools/start-development.py`: seis servicios que responden `/health` y el sitio, con una portada sin estilos.
+Todavía no hay funciones del producto. Lo que sigue es planificar la fase 2, cuentas y vehículos.
 
 ## Lo último que se hizo
 
-- Cada servicio es autosuficiente: sus versiones, su `pnpm-lock.yaml` y su imagen salen de su propia carpeta. `workspace/`
-  guarda los comandos comunes, ESLint y Prettier, y no se despliega.
-- El usuario decidió que se publiquen solo los servicios que cambiaron, cada uno con su versión. Está en la tarea 10 del
-  plan y en el documento de arquitectura, con su PDF al día.
-- Una regla propia de ESLint impide que una funcionalidad importe de otra y que `core` importe de una funcionalidad. Solo
-  mira rutas relativas: si se agregan alias, hay que ampliarla.
+- La CI revisa cada pull request, y `security-gate` es obligatoria en `main` y `development`.
+- La revisión final no encontró bloqueos y sus siete hallazgos están corregidos.
+- Se publicó la versión `0.1.1` de las siete aplicaciones, con imágenes públicas. Se descargaron de GitHub y arrancaron
+  bien. Las ramas `feature/` anteriores se borraron, según la regla de `.claude/DECISIONS.md`.
 
 ## Ramas
 
@@ -33,10 +30,10 @@ lo pida. Las ramas ya unidas se conservan hasta la siguiente versión estable en
 
 ## Siguientes pasos
 
-1. Unir `development` a `main`, cuando el usuario lo apruebe. Es la primera prueba real de la publicación: saldrán las
-   siete aplicaciones. Comprobar los permisos, las versiones y si los paquetes quedaron públicos.
-2. Con esa versión comprobada, borrar las ramas `feature/` ya unidas, según la regla de `.claude/DECISIONS.md`.
-3. Planificar la segunda fase, cuentas y vehículos, a partir de la pregunta abierta de este documento.
+1. Resolver con el usuario la pregunta abierta de este documento: de dónde salen los datos de los vehículos.
+2. Aclarar lo que falte de la fase 2 con la skill `grill-me`.
+3. Escribir el plan en `docs/plans/`, pedir su aprobación y reemplazar las tareas del tablero por las del plan nuevo.
+4. Crear `.env.example` en la primera tarea que lo necesite, y pedir al usuario que llene su `.env`.
 
 A cargo del usuario:
 
@@ -46,13 +43,18 @@ A cargo del usuario:
 
 ## Qué leer para continuar
 
-- `docs/plans/2026-12-30-phase-1-design-and-foundations.md`: el plan actual. Para empezar bastan las restricciones
-  globales, la estructura del repositorio y la tarea 12.
-- `docs/architecture/ADR.md`: alcance y arquitectura. Manda sobre `docs/FOUNDATION.md`. Leer solo la sección que haga
-  falta.
+- La pregunta abierta, al final de este documento, con sus opciones.
+- `docs/architecture/ADR.md`: alcance y arquitectura. Manda sobre `docs/FOUNDATION.md`. Para la fase 2 bastan «Account» y
+  «Vehicles» de los requerimientos, «Personal data», los modelos de Identity y Vehicle, sus flujos, «Events» y la tabla
+  de fases.
+- `docs/plans/2026-12-30-phase-1-design-and-foundations.md`: plan terminado. Sus restricciones globales y la estructura
+  del repositorio siguen vigentes y deben pasar al plan nuevo.
 
 ## Pendientes que no bloquean
 
+- En la primera publicación, GitHub rechazó con «denied» la creación de seis de los siete paquetes. Al repetir solo esos
+  trabajos, pasaron sin cambiar nada. La causa no está confirmada; parece propia de crear varios paquetes nuevos casi a la
+  vez. Si pasa con una aplicación nueva, repetir con «Re-run failed jobs».
 - No volver a ejecutar en GitHub una publicación antigua completa: publicaría código anterior como si fuera nuevo. Para
   volver atrás se revierte el cambio con un pull request.
 - La imagen de Trivy está fijada en `ci.yml` y en `cd.yml`: al actualizarla hay que cambiar los dos.
@@ -60,7 +62,7 @@ A cargo del usuario:
 - Una vulnerabilidad nueva en la imagen base deja en rojo la CI y la publicación hasta corregirla. Es a propósito.
 - La CI solo guarda caché dentro de cada pull request, así que la primera ejecución de cada uno empieza sin ella. Revisarlo
   si tarda demasiado.
-- El disco C: de la máquina del usuario tiene 14 GB libres de 476 (2027-01-01). Las imágenes de Docker necesitan espacio.
+- El disco C: de la máquina del usuario tiene 22 GB libres de 476 (2027-01-01). Las imágenes de Docker necesitan espacio.
 - La imagen del sitio incluye el optimizador de imágenes de Next.js, que aún no se usa. Revisarlo al diseñar el sitio.
 - Comprobar en Visual Studio Code que ESLint y Prettier funcionan con la configuración de `workspace/`. Requiere haber
   corrido `pnpm install` en esa carpeta.
@@ -80,9 +82,10 @@ Formato: una línea por pregunta que empiece con `- [ ]`.
 ### Opciones para los datos de los vehículos
 
 El criterio aprobado pide elegir marca, modelo, año y motor entre los vehículos que publica Catálogo. Comprobado en la API
-de NHTSA el 2027-01-01, con las cinco marcas y el año 2014:
+de NHTSA el 2027-01-01, con las cinco marcas en el año 2014 y con todos los modelos de Toyota, Nissan y Kia:
 
-- Da modelos por marca y año, pero **no da el motor**: solo lo devuelve al consultar un VIN.
+- Da modelos por marca y año, pero **no da el motor**. Su documentación ofrece consultar un VIN para más datos; eso no se
+  probó.
 - Es del mercado de Estados Unidos: no aparecen Hilux, Fortuner, Picanto, Cerato, March, Tiida ni Navara.
 - Mezcla carros con motos en Honda. Se puede filtrar por tipo de vehículo.
 

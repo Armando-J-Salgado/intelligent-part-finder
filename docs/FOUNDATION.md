@@ -5,7 +5,7 @@ their vehicle. This page is the short vision for someone who reads the project f
 design is in the [architecture document](architecture/ADR.md). If the two differ, the architecture document wins.
 
 **Project type:** Software engineering capstone project.
-**Status:** Phase 1 of 6, design and foundations. No product features exist yet.
+**Status:** Phase 1 of 6, design and foundations, is done. No product features exist yet.
 
 ---
 
