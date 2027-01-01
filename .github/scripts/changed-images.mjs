@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { appendFileSync, existsSync } from 'node:fs'
 
 // Only the characters a folder of this repository uses, because the names reach a shell as image names.
-const APPLICATION = /^(frontend|[a-z]+(?:-[a-z]+)*-service)\//
+export const APPLICATION = /^(frontend|[a-z]+(?:-[a-z]+)*-service)\//
 const DOCUMENTATION = /^(?:docs|\.claude)\/|\.md$/
 
 export function changedImages(files) {
