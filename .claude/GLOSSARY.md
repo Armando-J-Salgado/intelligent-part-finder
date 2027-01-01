@@ -34,6 +34,8 @@ Usa estas palabras al hablar con el usuario. Nunca respondas con IDs de funcione
 | Borrado suave | Marcar un registro como borrado con una fecha, sin quitarlo |
 | Core | Carpeta de un servicio con lo que usan dos o más de sus funcionalidades |
 | SBOM | Lista de todos los componentes que lleva una imagen, para rastrear vulnerabilidades |
+| Lockfile | `pnpm-lock.yaml`: la versión exacta de cada dependencia, para instalar siempre lo mismo |
+| Workspace | Carpeta `workspace/` con los comandos y revisiones comunes a todas las aplicaciones; no se despliega |
 | Adaptador | Pieza que traduce una fuente externa a nuestro formato, para poder reemplazarla |
 
 ## Forma de trabajo
