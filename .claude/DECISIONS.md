@@ -22,6 +22,16 @@ inglés, y después se vuelve a generar el PDF. Este archivo guarda solo los acu
 
 ## Forma de trabajo
 
+### Las ramas de tarea se borran al llegar a una versión estable
+
+- **Fecha:** 2027-01-01
+- **Decisión:** las ramas `feature/` se conservan después de unirse. Se borran, en GitHub y en local, cuando un avance
+  importante llega a `main` y se comprueba que funciona. `main` y `development` no se borran nunca.
+- **Motivo:** mientras no haya una versión estable, la rama permite volver atrás. Borrarlas al unir cada pull request
+  quitaría ese respaldo, y no borrarlas nunca llenaría el repositorio.
+- **Implica:** tras cada unión a `main` con su versión publicada y comprobada, el orchestrator borra solo las ramas cuyos
+  commits ya están en `main`. Una rama con trabajo sin unir se conserva y se avisa al usuario.
+
 ### Una rama por tarea
 
 - **Fecha:** 2026-12-30

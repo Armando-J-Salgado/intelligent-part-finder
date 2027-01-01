@@ -4,8 +4,8 @@
 
 ## Dónde estamos
 
-El diseño está aprobado y ya existe el primer código: la carpeta `workspace/` y `identity-service/`, que por ahora solo lee
-su puerto y responde `/health`. Están terminados, comprobados y unidos a `development`.
+El diseño está aprobado y las siete aplicaciones ya arrancan solas: seis servicios que responden `/health` y el sitio, con
+una portada sin estilos. Todo está comprobado y unido a `development`.
 
 ## Lo último que se hizo
 
@@ -26,14 +26,14 @@ git switch -c feature/<nombre-tarea>
 ```
 
 Al terminar, la rama vuelve a `development` con un pull request. Commits, push y pull requests, solo cuando el usuario
-lo pida. Ambas ramas ya están en GitHub.
+lo pida. Las ramas ya unidas se conservan hasta la siguiente versión estable en `main`; la regla está en
+`.claude/DECISIONS.md`.
 
 ## Siguientes pasos
 
-1. Crear `feature/services-and-site` desde `development` y delegar en `coder` la tarea 7 del plan:
-   los otros cinco servicios y el sitio, copiando la estructura de `identity-service/`, incluido el bloque `pnpm` de su
-   `package.json`.
-2. Seguir con las tareas 8 a 12 en orden, cada una en su rama. El `reviewer` se llama solo en la revisión final.
+1. Crear `feature/daily-environment` desde `development` y delegar en `coder` la tarea 8 del plan:
+   Docker Compose con las siete aplicaciones.
+2. Seguir con las tareas 9 a 12 en orden, cada una en su rama. El `reviewer` se llama solo en la revisión final.
 
 A cargo del usuario:
 
@@ -44,12 +44,13 @@ A cargo del usuario:
 ## Qué leer para continuar
 
 - `docs/plans/2026-12-30-phase-1-design-and-foundations.md`: el plan actual. Para empezar bastan las restricciones
-  globales, la estructura del repositorio y la tarea 7.
+  globales, la estructura del repositorio y la tarea 8.
 - `docs/architecture/ADR.md`: alcance y arquitectura. Manda sobre `docs/FOUNDATION.md`. Leer solo la sección que haga
   falta.
 
 ## Pendientes que no bloquean
 
+- La imagen del sitio incluye el optimizador de imágenes de Next.js, que aún no se usa. Revisarlo al diseñar el sitio.
 - Comprobar en Visual Studio Code que ESLint y Prettier funcionan con la configuración de `workspace/`. Requiere haber
   corrido `pnpm install` en esa carpeta.
 - Revisar dominios y marca registrada de «Kardo» antes de un uso comercial.

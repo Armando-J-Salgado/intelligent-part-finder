@@ -1,0 +1,12 @@
+# This folder is the whole build context.
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+**/*.log
+# Secrets
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/kubeconfig*
