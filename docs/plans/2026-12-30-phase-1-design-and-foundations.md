@@ -448,7 +448,7 @@ is any blocking finding. That fails `codeql`, and therefore the gate.
 
 ### Task 10: Simulated CD
 
-**Files:** `.github/workflows/cd.yml`.
+**Files:** `.github/workflows/cd.yml`, `.github/scripts/applications-to-publish.mjs` and its test.
 
 - [ ] Runs only on `push` to `main`, one at a time, without cancelling the one in progress. It deploys nothing.
 - [ ] Publishes only the applications that changed. Each one is compared with its own latest tag, `<name>-v*`, and not with

@@ -5,8 +5,9 @@
 ## Dónde estamos
 
 El diseño está aprobado y las siete aplicaciones arrancan juntas con `python .tools/start-development.py`: seis servicios
-que responden `/health` y el sitio, con una portada sin estilos. Todo eso está en `development`. La CI está escrita y
-comprobada en local en la rama `feature/continuous-integration`, **sin commit**: falta verla correr en GitHub.
+que responden `/health` y el sitio, con una portada sin estilos. La CI revisa cada pull request y ya corrió completa en
+GitHub, en verde. La publicación simulada está comprobada en local y se probará en GitHub con la primera unión a `main`.
+Todo eso está en `development`.
 
 ## Lo último que se hizo
 
@@ -32,29 +33,30 @@ lo pida. Las ramas ya unidas se conservan hasta la siguiente versión estable en
 
 ## Siguientes pasos
 
-1. Cuando el usuario lo pida: commit, push y pull request de `feature/continuous-integration` a `development`. Ese pull
-   request es la primera prueba real de la CI. En local no se pudo comprobar la acción de CodeQL, los permisos, las cachés
-   ni la subida de artefactos. Unirlo solo si `security-gate` sale en verde.
-2. Dar al usuario los pasos para exigir `security-gate` en `main` y `development`.
-3. Con esa rama ya unida, crear `feature/simulated-release` desde `development` y delegar en `coder` la tarea 10 del plan:
-   la publicación simulada, solo de las aplicaciones que cambiaron.
-4. Seguir con las tareas 11 y 12 en orden. El `reviewer` se llama solo en la revisión final.
+1. Hacer la tarea 11 del plan, la documentación en inglés, con `context-manager`.
+2. Hacer la tarea 12, la revisión final, con `reviewer`.
+3. Unir `development` a `main`, cuando el usuario lo apruebe. Es la primera prueba real de la publicación: saldrán las
+   siete aplicaciones. Comprobar los permisos, las versiones y si los paquetes quedaron públicos.
+4. Con esa versión comprobada, borrar las ramas `feature/` ya unidas, según la regla de `.claude/DECISIONS.md`.
 
 A cargo del usuario:
 
 - Antes de la segunda fase: configurar Mailtrap y el SMTP de Gmail. **Hay que pedírselo antes de empezarla.**
 - Antes de la cuarta y la quinta: claves de Tavily y Gemini, guardadas en un `.env`, nunca en el chat.
-- Al existir la CI: exigir `security-gate` en las reglas de GitHub para `main` y `development`.
+- **Ya se puede hacer:** exigir `security-gate` en las reglas de GitHub para `main` y `development`.
 
 ## Qué leer para continuar
 
 - `docs/plans/2026-12-30-phase-1-design-and-foundations.md`: el plan actual. Para empezar bastan las restricciones
-  globales, la estructura del repositorio y las tareas 9 y 10.
+  globales, la estructura del repositorio y las tareas 11 y 12.
 - `docs/architecture/ADR.md`: alcance y arquitectura. Manda sobre `docs/FOUNDATION.md`. Leer solo la sección que haga
   falta.
 
 ## Pendientes que no bloquean
 
+- No volver a ejecutar en GitHub una publicación antigua completa: publicaría código anterior como si fuera nuevo. Para
+  volver atrás se revierte el cambio con un pull request.
+- La imagen de Trivy está fijada en `ci.yml` y en `cd.yml`: al actualizarla hay que cambiar los dos.
 - La CI solo guarda caché dentro de cada pull request, así que la primera ejecución de cada uno empieza sin ella. Revisarlo
   si tarda demasiado.
 - El disco C: de la máquina del usuario tiene 14 GB libres de 476 (2027-01-01). Las imágenes de Docker necesitan espacio.
