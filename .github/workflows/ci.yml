@@ -56,8 +56,9 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          # Git shows no changes for a merge commit unless asked, so a secret added while merging would not be seen.
           docker run --rm --volume "$PWD:/repo:ro" "$GITLEAKS_IMAGE" \
-            git --log-opts="$BASE_SHA..$HEAD_SHA" --redact --verbose --no-color /repo 2>&1 |
+            git --log-opts="--diff-merges=first-parent $BASE_SHA..$HEAD_SHA" --redact --verbose --no-color /repo 2>&1 |
             tee "$RUNNER_TEMP/gitleaks.log"
           # Gitleaks ends green when git itself fails, after scanning nothing.
           if grep -q ' ERR ' "$RUNNER_TEMP/gitleaks.log"; then exit 1; fi
@@ -85,7 +86,7 @@ jobs:
         run: |
           docker run --rm --volume "$PWD:/repo:ro" --volume "$RUNNER_TEMP/trivy:/root/.cache" "$TRIVY_IMAGE" \
             fs --scanners vuln,misconfig --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 \
-            --skip-dirs '**/node_modules' /repo
+            --include-dev-deps --skip-dirs '**/node_modules' /repo
 
   codeql:
     needs: quick

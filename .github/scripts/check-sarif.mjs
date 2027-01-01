@@ -46,7 +46,8 @@ function reportsAt(target) {
   return reports.map(name => path.join(target, name))
 }
 
-if (import.meta.main) {
+// Node older than 24.2 has no import.meta.main: there the script runs, instead of passing without doing anything.
+if (import.meta.main !== false) {
   const target = process.argv[2]
   if (!target) throw new Error('Usage: node check-sarif.mjs <report or folder>')
 

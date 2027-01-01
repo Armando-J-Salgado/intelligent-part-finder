@@ -118,6 +118,6 @@ its own adapter.
 3. Write the adapter. It translates the source into the format the contract expects, and implements each contract the
    source supports.
 4. Enable the source in configuration. Nothing else changes.
-5. Run the contract tests that every other source passes.
+5. Run the contract tests that every source must pass. They arrive with the first sources, in phase 3.
 
 A source that is disabled in configuration does not run. Each stored row keeps its source, edition and page.

@@ -3,7 +3,7 @@
 | Command | What it does |
 | --- | --- |
 | `python .tools/start-development.py` | Starts the daily environment with Docker Compose; `Ctrl+C` closes everything |
-| `python .tools/start-production.py` | Starts the production simulation with kind; `Ctrl+C` closes everything |
+| `python .tools/start-production.py` | Will start the production simulation with kind, closed with `Ctrl+C`; it arrives in phase 6 |
 | `python .tools/build-architecture-pdf.py` | Builds `docs/architecture/ADR.pdf` from `ADR.md`; Docker must be running |
 
 The two scripts that start an environment accept `--reset` to delete the data and start from zero. The daily

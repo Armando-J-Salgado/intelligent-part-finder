@@ -19,7 +19,8 @@ export function evaluateGate({ quick, codeql, images, codeChanged, imagesChanged
 
 const flag = value => ({ true: true, false: false })[value]
 
-if (import.meta.main) {
+// Node older than 24.2 has no import.meta.main: there the script runs, instead of passing without doing anything.
+if (import.meta.main !== false) {
   const { QUICK_RESULT, CODEQL_RESULT, IMAGES_RESULT, CODE_CHANGED, IMAGES_CHANGED } = process.env
   const { passed, reasons } = evaluateGate({
     quick: QUICK_RESULT,

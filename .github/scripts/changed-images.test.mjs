@@ -41,7 +41,7 @@ describe('changedImages', () => {
 
 describe('codeChanged', () => {
   it('is false for documentation, markdown and team files', () => {
-    const files = ['docs/brand/preview.html', 'README.md', 'identity-service/README.md', '.claude/settings.json']
+    const files = ['docs/brand/preview.html', 'README.md', 'identity-service/README.md', '.claude/agents/coder.md']
 
     assert.equal(codeChanged(files), false)
   })
@@ -55,6 +55,7 @@ describe('codeChanged', () => {
     'workspace/package.json',
     'frontend/src/app/page.tsx',
     '.gitignore',
+    '.claude/skills/diagrams/render.mjs',
   ]) {
     it(`is true for ${file}`, () => {
       assert.equal(codeChanged(['README.md', file]), true)
@@ -81,11 +82,12 @@ describe('changed-images.mjs', () => {
   const run = (base, head) => {
     const output = path.join(repository, '.git', 'github-output')
     writeFileSync(output, '')
-    const { status } = spawnSync(process.execPath, [path.join(import.meta.dirname, 'changed-images.mjs')], {
+    const { status, stderr } = spawnSync(process.execPath, [path.join(import.meta.dirname, 'changed-images.mjs')], {
       cwd: repository,
+      encoding: 'utf8',
       env: { ...process.env, BASE_SHA: base, HEAD_SHA: head, GITHUB_OUTPUT: output },
     })
-    return { status, outputs: readFileSync(output, 'utf8') }
+    return { status, stderr, outputs: readFileSync(output, 'utf8') }
   }
 
   let base
@@ -95,6 +97,7 @@ describe('changed-images.mjs', () => {
     git('init', '--quiet')
     write('identity-service/Dockerfile', 'FROM node\n')
     write('vehicle-service/Dockerfile', 'FROM node\n')
+    write('vehicle-service/package.json', '{}\n')
     write('frontend/Dockerfile', 'FROM node\n')
     write('frontend/page.tsx', 'export default 1\n')
     write('README.md', 'title\n')
@@ -136,6 +139,13 @@ describe('changed-images.mjs', () => {
     )
 
     assert.equal(outputs, 'images=\ncode_changed=true\nimages_changed=false\n')
+  })
+
+  it('fails and names an application that is still there without its Dockerfile', () => {
+    const { status, stderr } = changesSinceBase(() => rmSync(path.join(repository, 'vehicle-service/Dockerfile')))
+
+    assert.notEqual(status, 0)
+    assert.match(stderr, /without a Dockerfile: vehicle-service/)
   })
 
   it('ignores what the base branch gained after the pull request started', () => {
