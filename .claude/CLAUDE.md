@@ -96,4 +96,6 @@ Se usan como referencia, y estas reglas tienen prioridad: los planes van en `doc
 - Todo markdown creado o editado se pasa por la skill `format-markdown`.
 - No se implementa nada en `main` ni en `development`. Cada tarea va en su rama `feature/<nombre-tarea>`, creada desde
   `development`, y vuelve a `development` con un pull request.
+- Las ramas `feature/` se conservan como respaldo. Se borran solo cuando su avance está en `main`, con versión publicada y
+  comprobada. Nunca se borran `main` ni `development`, ni una rama con commits que no estén en `main`.
 - Commits, push y publicación solo cuando el usuario lo pida.
