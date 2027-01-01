@@ -26,7 +26,8 @@ function changedSinceLatestVersion(application, head) {
   return !tag || git('diff', '--name-only', `refs/tags/${tag}`, head, '--', application) !== ''
 }
 
-if (import.meta.main) {
+// Node older than 24.2 has no import.meta.main: there the script runs, instead of passing without doing anything.
+if (import.meta.main !== false) {
   const head = process.env.HEAD_SHA
   if (!head) throw new Error('HEAD_SHA is required')
 

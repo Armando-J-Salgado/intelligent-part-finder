@@ -74,6 +74,13 @@ jobs:
           docker build --tag "$image:$VERSION" --tag "$image:$GITHUB_SHA" \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$APPLICATION"
 
+      # The base image can gain a vulnerability after the pull request passed. Nothing vulnerable is published.
+      - name: Scan the image
+        run: |
+          docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock \
+            --volume "$RUNNER_TEMP/trivy:/root/.cache" "$TRIVY_IMAGE" \
+            image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 "$IMAGE:$VERSION"
+
       - name: Push the image
         env:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
