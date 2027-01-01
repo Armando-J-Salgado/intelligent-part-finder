@@ -1,3 +1,9 @@
 {
-  "markdownlint.configFile": "./markdownlint-config.jsonc"
+  "markdownlint.configFile": "./markdownlint-config.jsonc",
+  // The shared tools live in workspace/, so the editor has to be pointed at them.
+  "eslint.nodePath": "workspace/node_modules",
+  "eslint.options": { "overrideConfigFile": "workspace/eslint.config.mjs" },
+  "prettier.configPath": "workspace/.prettierrc.json",
+  "prettier.ignorePath": "workspace/.prettierignore",
+  "prettier.prettierPath": "workspace/node_modules/prettier"
 }

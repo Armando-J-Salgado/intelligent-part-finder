@@ -1,0 +1,24 @@
+{
+  "name": "part-finder-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.24.0",
+  "engines": {
+    "node": "24"
+  },
+  "scripts": {
+    "lint": "cd .. && eslint -c workspace/eslint.config.mjs .",
+    "format": "cd .. && prettier --config workspace/.prettierrc.json --ignore-path .gitignore --ignore-path workspace/.prettierignore --write --list-different .",
+    "format:check": "cd .. && prettier --config workspace/.prettierrc.json --ignore-path .gitignore --ignore-path workspace/.prettierignore --check .",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "build": "pnpm -r run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.79.0"
+  }
+}

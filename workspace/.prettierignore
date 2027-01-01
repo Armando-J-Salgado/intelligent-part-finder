@@ -1,0 +1,11 @@
+# Prettier matches these against paths outside this folder only when they are not anchored to it.
+# Team working files and documentation
+.claude/
+.tools/
+docs/
+# Markdown has its own formatter, and so does its configuration
+**/*.md
+markdownlint-config.jsonc
+# Generated
+**/pnpm-lock.yaml
+**/next-env.d.ts
