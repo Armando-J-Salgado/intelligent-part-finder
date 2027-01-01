@@ -22,6 +22,8 @@ disagree, `ADR.md` wins.
 - No PDF catalog, API key or `.env` file is committed. The repository is public.
 - TypeScript stays at `~6.0`. Tested on 2026-12-30: Prettier works with 7.1, but `typescript-eslint` stops with an
   error, and `@nestjs/cli` also uses 6.0.
+- The final stage of every image applies the security fixes of Alpine and removes npm, Corepack and Yarn, because the
+  application runs with `node` alone. Without this, Trivy finds high vulnerabilities in the base image.
 - `packageManager` is `pnpm@10.24.0`; Node.js is `24` in `.node-version`, `engines` and Docker images.
 - A service folder holds its code, tests, `Dockerfile`, `.dockerignore`, TypeScript settings, dependency versions and
   `pnpm-lock.yaml`, and nothing about deployment. It installs, tests and builds without any file from outside it, and its
@@ -396,7 +398,8 @@ The order is fixed with `needs`, from fastest to slowest. The first failure stop
 
 ```text
 1. quick          one job, one step after another:
-                  Gitleaks → install → lint and format → types → unit tests → Trivy on dependencies and configuration
+                  Gitleaks → install → lint and format → types → unit tests (workspace and .tools) → Trivy on
+                  dependencies and configuration
 2. codeql         needs: quick     ┐ at the same time, so the wait
    images         needs: quick     ┘ is that of the longer one
 3. security-gate  needs: quick, codeql, images     always last
