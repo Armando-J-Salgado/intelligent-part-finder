@@ -1,0 +1,106 @@
+# Publishes the image and the release of each application that changed. It deploys nothing.
+name: CD
+
+on:
+  push:
+    branches: [main]
+
+# One run at a time, and the one in progress always ends. GitHub drops a waiting run when a newer one arrives, which is
+# why each application is compared with its own latest tag and not with the previous commit.
+concurrency:
+  group: cd
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  REGISTRY: ghcr.io
+  TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      applications: ${{ steps.changes.outputs.applications }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Find the applications that changed since their latest version
+        id: changes
+        env:
+          HEAD_SHA: ${{ github.sha }}
+        run: node .github/scripts/applications-to-publish.mjs
+
+  publish:
+    needs: changes
+    if: needs.changes.outputs.applications != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      packages: write
+    strategy:
+      # Each application is released on its own: one that fails turns the run red without stopping the others.
+      fail-fast: false
+      matrix:
+        application: ${{ fromJSON(needs.changes.outputs.applications) }}
+    env:
+      APPLICATION: ${{ matrix.application }}
+      VERSION: 0.1.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        run: |
+          # The registry only accepts lowercase names.
+          image="$REGISTRY/${GITHUB_REPOSITORY,,}/$APPLICATION"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          docker build --tag "$image:$VERSION" --tag "$image:$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$APPLICATION"
+
+      # The base image can gain a vulnerability after the pull request passed. Nothing vulnerable is published.
+      - name: Scan the image
+        run: |
+          docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock \
+            --volume "$RUNNER_TEMP/trivy:/root/.cache" "$TRIVY_IMAGE" \
+            image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 "$IMAGE:$VERSION"
+
+      - name: Push the image
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$REGISTRY_TOKEN" | docker login "$REGISTRY" --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$VERSION"
+          docker push "$IMAGE:$GITHUB_SHA"
+
+      - name: List the components of the image
+        run: |
+          mkdir "$RUNNER_TEMP/sbom"
+          docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock \
+            --volume "$RUNNER_TEMP/sbom:/sbom" "$TRIVY_IMAGE" \
+            image --format cyclonedx --output "/sbom/$APPLICATION.cdx.json" "$IMAGE:$VERSION"
+
+      # Last on purpose: the tag that this creates is what marks the application as published.
+      - name: Tag the published commit and create its release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$APPLICATION-v$VERSION" "$RUNNER_TEMP/sbom/$APPLICATION.cdx.json" \
+            --target "$GITHUB_SHA" --title "$APPLICATION $VERSION" \
+            --notes "Image \`$IMAGE:$VERSION\`, built from commit $GITHUB_SHA. Its CycloneDX SBOM is attached."

@@ -1,0 +1,187 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, development]
+
+# A new push to a pull request cancels its previous run.
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+  TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      images: ${{ steps.changes.outputs.images }}
+      code_changed: ${{ steps.changes.outputs.code_changed }}
+      images_changed: ${{ steps.changes.outputs.images_changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: workspace/package.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: '*/pnpm-lock.yaml'
+
+      - name: Find what the pull request changes
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node .github/scripts/changed-images.mjs
+
+      - name: Look for secrets in the commits of the pull request
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Git shows no changes for a merge commit unless asked, so a secret added while merging would not be seen.
+          docker run --rm --volume "$PWD:/repo:ro" "$GITLEAKS_IMAGE" \
+            git --log-opts="--diff-merges=first-parent $BASE_SHA..$HEAD_SHA" --redact --verbose --no-color /repo 2>&1 |
+            tee "$RUNNER_TEMP/gitleaks.log"
+          # Gitleaks ends green when git itself fails, after scanning nothing.
+          if grep -q ' ERR ' "$RUNNER_TEMP/gitleaks.log"; then exit 1; fi
+
+      - name: Install
+        working-directory: workspace
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint and format
+        working-directory: workspace
+        run: |
+          pnpm lint
+          pnpm format:check
+
+      - name: Types
+        working-directory: workspace
+        run: pnpm typecheck
+
+      - name: Unit tests
+        run: |
+          (cd workspace && pnpm test)
+          python3 -m unittest discover .tools/lib
+
+      - name: Scan dependencies and configuration
+        run: |
+          docker run --rm --volume "$PWD:/repo:ro" --volume "$RUNNER_TEMP/trivy:/root/.cache" "$TRIVY_IMAGE" \
+            fs --scanners vuln,misconfig --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 \
+            --include-dev-deps --skip-dirs '**/node_modules' /repo
+
+  codeql:
+    needs: quick
+    if: needs.quick.outputs.code_changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: javascript-typescript
+          build-mode: none
+
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          output: sarif-results
+          upload: never
+
+      - name: Fail on blocking findings
+        run: node .github/scripts/check-sarif.mjs sarif-results
+
+      # Only for the Security tab. The token of a fork cannot write there, and the verdict is already given above.
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        with:
+          sarif_file: sarif-results
+
+  images:
+    needs: quick
+    if: needs.quick.outputs.images_changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # Gives the plain `docker buildx` command below access to the Actions cache.
+      - uses: crazy-max/ghaction-github-runtime@878d8b7a6623bf7103d29f99dc61bf060c1253a5 # v4.1.0
+
+      - name: Build, scan and list the components of each changed image
+        env:
+          IMAGES: ${{ needs.quick.outputs.images }}
+        run: |
+          mkdir sbom
+          trivy() {
+            docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock \
+              --volume "$RUNNER_TEMP/trivy:/root/.cache" --volume "$PWD/sbom:/sbom" "$TRIVY_IMAGE" image "$@"
+          }
+          for image in $IMAGES; do
+            docker buildx build --load --tag "$image" \
+              --cache-from "type=gha,scope=$image" --cache-to "type=gha,scope=$image,mode=max" "$image"
+            trivy --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 "$image"
+            trivy --format cyclonedx --output "/sbom/$image.cdx.json" "$image"
+          done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: sbom/
+          if-no-files-found: error
+
+  security-gate:
+    needs: [quick, codeql, images]
+    # Without this, GitHub skips the gate when a job fails, and a skipped required check counts as passed.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Decide whether the pull request can be merged
+        env:
+          QUICK_RESULT: ${{ needs.quick.result }}
+          CODEQL_RESULT: ${{ needs.codeql.result }}
+          IMAGES_RESULT: ${{ needs.images.result }}
+          CODE_CHANGED: ${{ needs.quick.outputs.code_changed }}
+          IMAGES_CHANGED: ${{ needs.quick.outputs.images_changed }}
+        run: node .github/scripts/security-gate.mjs

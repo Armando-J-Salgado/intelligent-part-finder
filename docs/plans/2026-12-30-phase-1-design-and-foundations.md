@@ -22,8 +22,15 @@ disagree, `ADR.md` wins.
 - No PDF catalog, API key or `.env` file is committed. The repository is public.
 - TypeScript stays at `~6.0`. Tested on 2026-12-30: Prettier works with 7.1, but `typescript-eslint` stops with an
   error, and `@nestjs/cli` also uses 6.0.
+- The final stage of every image applies the security fixes of Alpine and removes npm, Corepack and Yarn, because the
+  application runs with `node` alone. Without this, Trivy finds high vulnerabilities in the base image.
 - `packageManager` is `pnpm@10.24.0`; Node.js is `24` in `.node-version`, `engines` and Docker images.
-- A service folder holds its code, tests and `Dockerfile`, and nothing about deployment.
+- A service folder holds its code, tests, `Dockerfile`, `.dockerignore`, TypeScript settings, dependency versions and
+  `pnpm-lock.yaml`, and nothing about deployment. It installs, tests and builds without any file from outside it, and its
+  image is built from its own folder. The same applies to `frontend/`.
+- `workspace/` holds only what is used to work on all the applications at once: the common commands, ESLint and Prettier.
+  No application or image depends on it. `.node-version` stays in the root, because version managers look for it in the
+  current folder and its parents.
 - The product and its agent are called **Kardo**. In code the name is written only in `frontend/src/config/site.ts`, so a
   rename does not spread.
 - Every table has `created_at`, `updated_at` and `deleted_at?` (`createdAt`, `updatedAt` and `deletedAt` in code). Rows are
@@ -54,6 +61,8 @@ frontend/                     Next.js site
     sources/<source>/         the adapter of each external source, inside the feature that uses it
   test/                       tests that start the application
   Dockerfile
+  package.json                its own versions, with its own pnpm-lock.yaml
+workspace/                    common commands, ESLint and Prettier; never part of an image
 infrastructure/
   docker/compose.yaml         daily environment
   helm/                       production simulation (phase 6)
@@ -297,9 +306,9 @@ engine's force to the wheels.
 
 ### Task 6: Workspace and the Identity service
 
-**Files:** root `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `.node-version`, `tsconfig.base.json`,
-`eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, `.dockerignore`; and in `identity-service/`:
-`package.json`, `tsconfig.json`, `vitest.config.ts`, `Dockerfile`, `src/main.ts`, `src/app.module.ts`,
+**Files:** `.node-version`; in `workspace/`: `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`,
+`eslint.config.mjs`, `.prettierrc.json`; and in `identity-service/`: `package.json`, `pnpm-lock.yaml`, `tsconfig.json`,
+`tsconfig.build.json`, `vitest.config.ts`, `Dockerfile`, `.dockerignore`, `src/main.ts`, `src/app.module.ts`,
 `src/config/environment.ts`, `src/config/environment.test.ts`, `src/features/health/health.controller.ts`,
 `src/features/health/health.module.ts`, `test/health.test.ts`.
 
@@ -307,9 +316,11 @@ engine's force to the wheels.
 
 - `readEnvironment(source: NodeJS.ProcessEnv): { port: number }`
 - `GET /health` answers `200` with `{ "status": "ok", "service": "identity-service" }`
-- Root scripts `lint`, `format:check`, `typecheck`, `test`, `build`, run in every workspace package
+- Scripts `lint`, `format:check`, `typecheck`, `test`, `build` in `workspace/`, which cover every application, and
+  `format`, which fixes what `format:check` reports
 
-- [ ] Create the workspace with packages `*-service` and `frontend`. TypeScript is strict. Vitest compiles NestJS
+- [ ] Create the workspace with packages `../*-service` and `../frontend`, and `sharedWorkspaceLockfile: false` so each
+  application keeps its own lockfile. TypeScript is strict. Vitest compiles NestJS
   decorators with `unplugin-swc`.
 - [ ] ESLint fails when a feature imports from another feature, or when `core` imports from a feature.
 - [ ] Write the failing tests:
@@ -330,14 +341,15 @@ engine's force to the wheels.
   })
   ```
 
-- [ ] Run `pnpm --filter identity-service test`: they fail because the modules do not exist.
+- [ ] Run `pnpm test` in `identity-service/`: they fail because the modules do not exist.
 - [ ] Implement `readEnvironment`, the health feature and `main.ts` with `enableShutdownHooks()`. Run again: they pass.
-- [ ] Write a multi-stage `Dockerfile` on `node:24-alpine`, built from the repository root. The final image has only
+- [ ] Write a multi-stage `Dockerfile` on `node:24-alpine`, built from the service folder. The final image has only
   production dependencies, runs as user `node`, starts with `node dist/main.js` so it receives the stop signal, and has a
   `HEALTHCHECK` on `/health`.
-- [ ] Verify the image: `docker build -f identity-service/Dockerfile -t identity-service .`, run it with `PORT=3001`, get `200`
+- [ ] Verify the image: `docker build -t identity-service identity-service`, run it with `PORT=3001`, get `200`
   from `/health`, and `docker stop` ends in under 3 seconds. Without `PORT` it exits with a message naming the variable.
-- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build` ends without errors.
+- [ ] In `workspace/`, `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build` ends without errors.
+- [ ] A copy of `identity-service/` alone, outside the repository, installs, passes its tests and builds its image.
 
 ### Task 7: The other five services and the site
 
@@ -354,17 +366,18 @@ engine's force to the wheels.
   accepted: a shared library would tie together services that must be independent.
 - [ ] Site: test that the home page renders `site.name` in its only `h1` and that `/health` answers
   `{ "status": "ok", "service": "frontend" }`. Then implement it, without styles, with `lang="es-SV"` and standalone output.
-- [ ] Each application starts alone with `pnpm --filter <name> dev` and answers `/health` while the others are off.
-- [ ] The five root commands of task 6 end without errors, and the seven images build.
+- [ ] Each application starts alone with `pnpm dev` in its folder and answers `/health` while the others are off.
+- [ ] The five `workspace/` commands of task 6 end without errors, and the seven images build.
 
 ### Task 8: Daily environment
 
-**Files:** `infrastructure/docker/compose.yaml`, `infrastructure/docker/.env.example`, `infrastructure/README.md`,
-`.tools/start-development.py`, `.tools/README.md`.
+**Files:** `infrastructure/docker/compose.yaml`, `infrastructure/README.md`, `.tools/start-development.py`,
+`.tools/README.md`. `.env.example` arrives in phase 2, with the first variable a person has to fill in.
 
 **Consumes:** the seven images, their ports and `/health`.
 
-- [ ] Compose file with the seven applications, ports bound to `127.0.0.1`. PostgreSQL, RabbitMQ and Kong arrive in phase
+- [ ] Compose file with the seven applications, ports bound to `127.0.0.1`. The project is named `part-finder`: without a
+  name, Compose uses the folder, `docker`, and could mix with other projects. PostgreSQL, RabbitMQ and Kong arrive in phase
   2, when something uses them.
 - [ ] Fill `start` with `docker compose -f infrastructure/docker/compose.yaml up --build --detach --wait`, `stop` with
   `down`, `reset` with `down --volumes`, and `urls` with the seven addresses.
@@ -385,7 +398,8 @@ The order is fixed with `needs`, from fastest to slowest. The first failure stop
 
 ```text
 1. quick          one job, one step after another:
-                  Gitleaks → install → lint and format → types → unit tests → Trivy on dependencies and configuration
+                  Gitleaks → install → lint and format → types → unit tests (workspace and .tools) → Trivy on
+                  dependencies and configuration
 2. codeql         needs: quick     ┐ at the same time, so the wait
    images         needs: quick     ┘ is that of the longer one
 3. security-gate  needs: quick, codeql, images     always last
@@ -406,8 +420,8 @@ is any blocking finding. That fails `codeql`, and therefore the gate.
 
 **Produces:**
 
-- `changedImages(files: string[]): string[]`: a change in `x-service/` returns `x-service`; in `frontend/` returns `frontend`; in
-  the lockfile, `package.json`, `tsconfig.base.json` or `.dockerignore` returns all seven; in documentation, none
+- `changedImages(files: string[]): string[]`: a change in `x-service/` returns `x-service`; in `frontend/` returns
+  `frontend`; in any other place, such as `workspace/` or documentation, none
 - `evaluateGate(input: { quick, codeql, images: JobResult; codeChanged, imagesChanged: boolean }): { passed: boolean; reasons: string[] }`,
   with `JobResult = 'success' | 'failure' | 'cancelled' | 'skipped'`
 - `blockingFindings(sarif: object): Finding[]`: findings with `security-severity` of 7.0 or more, or level `error`
@@ -423,7 +437,7 @@ is any blocking finding. That fails `codeql`, and therefore the gate.
   | success | skipped | success | true | true | false |
   | success | success | cancelled | true | true | false |
 
-- [ ] Implement the three scripts until the tests pass, and add them to `pnpm test`.
+- [ ] Implement the three scripts until the tests pass, and add them to `pnpm test` in `workspace/`.
 - [ ] Write `ci.yml`: only `pull_request` to `main` and `development`; cancels the previous run of the same pull request;
   `contents: read` by default and `security-events: write` only in `codeql`; a time limit per job; pnpm and Docker layer
   caches.
@@ -434,12 +448,16 @@ is any blocking finding. That fails `codeql`, and therefore the gate.
 
 ### Task 10: Simulated CD
 
-**Files:** `.github/workflows/cd.yml`.
+**Files:** `.github/workflows/cd.yml`, `.github/scripts/applications-to-publish.mjs` and its test.
 
 - [ ] Runs only on `push` to `main`, one at a time, without cancelling the one in progress. It deploys nothing.
-- [ ] Builds the seven images and publishes them to GitHub Packages as `ghcr.io/<owner>/<repository>/<name>` with the tags
-  `0.1.<run number>` and the commit SHA. The owner is converted to lowercase, as the registry requires.
-- [ ] Creates the tag `v0.1.<run number>` and a GitHub release with the SBOM of each image attached. Permissions:
+- [ ] Publishes only the applications that changed. Each one is compared with its own latest tag, `<name>-v*`, and not with
+  the previous commit, so a failed or skipped run loses nothing. An application without a tag is published.
+- [ ] Builds those images and publishes them to GitHub Packages as `ghcr.io/<owner>/<repository>/<name>` with the tags
+  `0.1.<run number>` and the commit SHA. The owner is converted to lowercase, as the registry requires. The others keep
+  the version they had.
+- [ ] Creates, for each published application, the tag `<name>-v0.1.<run number>` and a GitHub release with its SBOM. If
+  nothing changed, it publishes nothing and ends green. Permissions:
   `contents: write` and `packages: write`, only in this job.
 - [ ] Check it with `actionlint`. It can only be proven after the first merge to `main`.
 

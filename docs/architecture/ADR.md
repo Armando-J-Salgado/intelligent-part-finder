@@ -3,9 +3,9 @@
 This document records the architecture of Kardo, a platform and AI agent that helps car owners find automotive
 parts and verify that they fit their vehicle. It is the formal reference for the design of the MVP.
 
-**Status:** Approved. The design is documented, but no code exists yet. Statements in the future tense, or in
-the present tense about the design, describe what the system will do. This document is the
-reference for product scope and architecture. Agreements about how the team works are in `.claude/DECISIONS.md`.
+**Status:** Approved. Phase 1 is built: the applications start and report their health, with no product features yet.
+Statements in the future tense, or in the present tense about the design, describe what the system will do. This
+document is the reference for product scope and architecture. Agreements about how the team works are in `.claude/DECISIONS.md`.
 
 ## Purpose and scope
 
@@ -875,7 +875,8 @@ per service in a single repository.
 
 **Decision:** CI runs only on pull requests to `main` or `development`. Fast checks run first: secret scanning, linters
 and unit tests. Then come the slower jobs: CodeQL, image builds, Trivy and the SBOM. A single security gate decides
-whether the change can be merged. CD runs when changes reach `main`, and only publishes packages and a tag.
+whether the change can be merged. CD runs when changes reach `main`. It publishes only the applications that
+changed since their last version, each with its own package, tag and version.
 
 **Alternatives:** None recorded.
 
@@ -1046,3 +1047,20 @@ library shared by all services, which would tie together services that must be i
 
 **Consequences:** Small pieces, such as the encryption, are repeated in the services that need them. Code that only one
 feature uses stays in it, and moves to the core when a second feature needs it.
+
+### Each service is self-sufficient and shared tools live in workspace
+
+**Status:** Accepted, 2027-01-01
+
+**Context:** Services must be deployed independently, and only the ones that changed are published. With one list of
+dependencies in the root, adding a dependency to one service would count as a change in all of them.
+
+**Decision:** Each application keeps its dependency versions, lockfile, TypeScript settings and Dockerfile in its own
+folder, and its image is built from that folder alone. The `workspace` folder holds the commands that cover every
+application, ESLint and Prettier. No image depends on it.
+
+**Alternatives:** The shared files in the root, or all of them moved to `workspace` with a single lockfile. Both tie the
+builds of all the services together.
+
+**Consequences:** A few small files and the dependency versions are repeated in each application, and versions may differ
+between services. An update that affects all of them changes one lockfile per application.

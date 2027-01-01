@@ -1,0 +1,6 @@
+packages:
+  - '../*-service'
+  - '../frontend'
+
+# Each application keeps its own lockfile, so it installs and builds from its folder alone.
+sharedWorkspaceLockfile: false

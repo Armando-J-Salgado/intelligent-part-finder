@@ -1,0 +1,59 @@
+# Daily environment. Each application is independent: it is built from its own folder and depends on no other.
+name: part-finder
+
+services:
+  frontend:
+    build: ../../frontend
+    image: frontend
+    environment:
+      PORT: 3000
+    ports:
+      - 127.0.0.1:3000:3000
+
+  identity-service:
+    build: ../../identity-service
+    image: identity-service
+    environment:
+      PORT: 3001
+    ports:
+      - 127.0.0.1:3001:3001
+
+  vehicle-service:
+    build: ../../vehicle-service
+    image: vehicle-service
+    environment:
+      PORT: 3002
+    ports:
+      - 127.0.0.1:3002:3002
+
+  catalog-service:
+    build: ../../catalog-service
+    image: catalog-service
+    environment:
+      PORT: 3003
+    ports:
+      - 127.0.0.1:3003:3003
+
+  marketplace-service:
+    build: ../../marketplace-service
+    image: marketplace-service
+    environment:
+      PORT: 3004
+    ports:
+      - 127.0.0.1:3004:3004
+
+  ai-service:
+    build: ../../ai-service
+    image: ai-service
+    environment:
+      PORT: 3005
+    ports:
+      - 127.0.0.1:3005:3005
+
+  library-service:
+    build: ../../library-service
+    image: library-service
+    environment:
+      PORT: 3006
+    ports:
+      - 127.0.0.1:3006:3006

@@ -9,7 +9,8 @@ Buying a car part means matching a code to a specific vehicle. A similar code ca
 costs money and can affect safety. In Kardo, **the AI helps to discover; the stored data verifies**. Each compatible
 result shows the catalog, edition and page that support it.
 
-**Status:** the design is complete and approved. The application code has not started, so there is nothing to run yet.
+**Status:** the design is complete and approved. The seven applications start and report their health, but they have no
+product features yet.
 
 Kardo is a software engineering capstone project. Besides the product, it shows how a distributed system is designed,
 deployed and evaluated. The site is in Spanish, for car owners in El Salvador.
@@ -63,20 +64,59 @@ data model, flows and decision records.
 
 | Path | Content |
 | --- | --- |
+| `<name>-service/` | The six services: identity, vehicle, catalog, marketplace, ai and library |
+| [frontend/](frontend/) | The site |
+| [workspace/](workspace/) | Commands that cover every application, ESLint and Prettier |
+| [infrastructure/](infrastructure/README.md) | Everything about deployment |
 | [docs/architecture/](docs/architecture/) | Architecture document and its diagrams |
 | [docs/brand/](docs/brand/) | Voice, colors, fonts, interface and SEO |
 | [docs/plans/](docs/plans/) | Implementation plans |
-| [docs/FOUNDATION.md](docs/FOUNDATION.md) | Original vision, in Spanish. The architecture document replaces it where they differ |
+| [docs/FOUNDATION.md](docs/FOUNDATION.md) | Short vision of the project. The architecture document wins |
 | [.tools/](.tools/README.md) | Scripts for daily use |
 | [.claude/](.claude/) | Rules, agents and skills for Claude Code, in Spanish |
 
 The team works in Spanish. These files record the current state: the [task board](docs/IMPLEMENTATION_LEDGER.md) and the
 [handoff](docs/HANDOFF.md).
 
+## Checks and publishing
+
+Every pull request to `main` or `development` runs the CI. Fast checks go first: secret scanning, linters, type checks
+and unit tests. Then come CodeQL, the image builds, the vulnerability scan and the component list (SBOM). A security
+gate decides whether the pull request can be merged.
+
+When a change reaches `main`, the CD publishes each application that changed. It pushes its image to GitHub Container
+Registry and creates a release with its SBOM. It deploys nothing: deployment arrives in phase 6.
+
+## Adding a data source
+
+A new catalog or shop source needs its own adapter, in the feature that reads it, enabled by configuration. Uploading a
+file is not enough. The steps are in [FOUNDATION.md](docs/FOUNDATION.md#adding-a-data-source).
+
+## Running the system
+
+You need Docker and Python 3.11 or later.
+
+```bash
+python .tools/start-development.py     # starts everything; Ctrl+C stops it
+```
+
+The site opens at <http://127.0.0.1:3000>. The ports of the services are in the
+[infrastructure guide](infrastructure/README.md).
+
 ## Working on the project
 
-The project is developed with [Claude Code](https://code.claude.com/docs). For now you need Git, Node.js 22 or later,
-Python 3.11 or later and Docker, which builds the architecture PDF.
+You also need Git, Node.js 24 and pnpm 10.24. These commands run from `workspace/`:
+
+```bash
+pnpm install          # installs the dependencies of every application
+pnpm lint             # finds code errors and imports that break the boundaries between features
+pnpm format           # fixes the format; format:check only reports it
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+The project is developed with [Claude Code](https://code.claude.com/docs). From the root:
 
 ```bash
 npm ci --prefix .claude/skills/diagrams     # installs the diagram generator
