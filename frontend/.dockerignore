@@ -1,0 +1,13 @@
+# This folder is the whole build context.
+**/node_modules
+**/.next
+**/next-env.d.ts
+**/coverage
+**/*.tsbuildinfo
+**/*.log
+# Secrets
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/kubeconfig*
