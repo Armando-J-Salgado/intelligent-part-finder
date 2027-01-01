@@ -78,6 +78,8 @@ Se usan como referencia, y estas reglas tienen prioridad: los planes van en `doc
   Template Method, Strategy, Chain of Responsibility y Decorator.
 
 - Cada servicio vive en su carpeta en la raíz (`<nombre>-service/`) con su `Dockerfile`; todo lo de despliegue va en `infrastructure/`.
+- Cada servicio se instala, prueba y compila solo, con sus propias versiones y su `pnpm-lock.yaml`. `workspace/` guarda
+  los comandos comunes, ESLint y Prettier; ninguna imagen depende de esa carpeta.
 - Lo que usan dos o más funcionalidades de un servicio va en `src/core/`. Una funcionalidad nunca importa de otra.
   Lo que usa una sola se queda en ella, incluidos los contratos y adaptadores de sus fuentes.
 - Toda tabla lleva `created_at`, `updated_at` y `deleted_at`, con borrado suave. Los datos personales se cifran con la
