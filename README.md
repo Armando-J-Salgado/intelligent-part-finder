@@ -53,7 +53,7 @@ data model, flows and decision records.
 
 | Phase | Content | Status |
 | --- | --- | --- |
-| 1. Design and foundations | Architecture, brand, applications that start, CI and CD | In progress |
+| 1. Design and foundations | Architecture, brand, applications that start, CI and CD | Done |
 | 2. Accounts and vehicles | Registration, sessions, profile and vehicles | Pending |
 | 3. Catalog | Import of catalogs, search, compatibility and equivalences | Pending |
 | 4. Offers and library | Shop links and saved parts | Pending |

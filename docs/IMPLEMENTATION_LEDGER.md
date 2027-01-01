@@ -16,6 +16,6 @@ reemplaza por las tareas del nuevo.
 | Los otros cinco servicios y el sitio | Terminado | coder | Unido a `development` |
 | Entorno diario con Docker Compose | Terminado | coder | Unido a `development` |
 | CI con puerta de seguridad | Terminado | coder | Unido a `development`; comprobada en GitHub |
-| CD simulado | En revisión | coder | Comprobado en local; falta la primera unión a `main` |
+| CD simulado | Terminado | coder | Versión 0.1.1 de las siete aplicaciones, publicada y comprobada |
 | Documentación en inglés | Terminado | context-manager | README, visión y `.tools/` |
 | Revisión final de la fase | Terminado | reviewer | Sin bloqueos; siete hallazgos corregidos |
