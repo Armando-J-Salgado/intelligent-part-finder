@@ -3,9 +3,9 @@
 This document records the architecture of Kardo, a platform and AI agent that helps car owners find automotive
 parts and verify that they fit their vehicle. It is the formal reference for the design of the MVP.
 
-**Status:** Approved. The design is documented, but no code exists yet. Statements in the future tense, or in
-the present tense about the design, describe what the system will do. This document is the
-reference for product scope and architecture. Agreements about how the team works are in `.claude/DECISIONS.md`.
+**Status:** Approved. Phase 1 is built: the applications start and report their health, with no product features yet.
+Statements in the future tense, or in the present tense about the design, describe what the system will do. This
+document is the reference for product scope and architecture. Agreements about how the team works are in `.claude/DECISIONS.md`.
 
 ## Purpose and scope
 

@@ -1,7 +1,7 @@
-"""Levanta un entorno completo y lo cierra al terminar.
+"""Starts a whole environment and closes it when it ends.
 
-Cada entorno es una lista de pasos. Si un paso falla, o al pulsar Ctrl+C, se
-ejecutan siempre los pasos de cierre.
+Each environment is a list of steps. If a step fails, or when Ctrl+C is pressed,
+the closing steps always run.
 """
 
 import argparse
@@ -33,7 +33,7 @@ class Environment:
 
 def run_step(step: Step) -> bool:
     print(f"→ {step.description}", flush=True)
-    # which() encuentra también los .cmd de Windows (npm, pnpm).
+    # which() also finds the Windows .cmd files (npm, pnpm).
     program = shutil.which(step.command[0]) or step.command[0]
     try:
         return subprocess.run([program, *step.command[1:]], cwd=ROOT).returncode == 0
@@ -44,7 +44,7 @@ def run_step(step: Step) -> bool:
 
 def close(environment: Environment) -> bool:
     print(f"\nCerrando {environment.name}…")
-    # Se intentan todos los cierres aunque uno falle.
+    # All closing steps are tried, even if one fails.
     return all([run_step(step) for step in environment.stop])
 
 
