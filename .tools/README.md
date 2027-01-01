@@ -6,8 +6,9 @@
 | `python .tools/start-production.py` | Levanta la simulación de producción en Kubernetes con kind; `Ctrl+C` lo cierra todo |
 | `python .tools/build-architecture-pdf.py` | Genera `docs/architecture/ADR.pdf` a partir de `ADR.md`; necesita Docker encendido |
 
-Los dos que levantan un entorno aceptan `--reset` para borrar los datos y empezar de cero. Sus pasos están vacíos hasta que exista el
-primer servicio: se agregan en la lista `start`, `stop` y `reset` de cada archivo.
+Los dos que levantan un entorno aceptan `--reset` para borrar los datos y empezar de cero. El entorno diario levanta las
+siete aplicaciones (ver [`infrastructure/README.md`](../infrastructure/README.md)). Los pasos de `start-production.py`
+siguen vacíos: se agregan en sus listas `start`, `stop` y `reset`.
 
 ## Organización
 

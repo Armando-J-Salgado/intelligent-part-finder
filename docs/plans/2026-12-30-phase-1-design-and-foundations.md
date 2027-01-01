@@ -369,12 +369,13 @@ engine's force to the wheels.
 
 ### Task 8: Daily environment
 
-**Files:** `infrastructure/docker/compose.yaml`, `infrastructure/docker/.env.example`, `infrastructure/README.md`,
-`.tools/start-development.py`, `.tools/README.md`.
+**Files:** `infrastructure/docker/compose.yaml`, `infrastructure/README.md`, `.tools/start-development.py`,
+`.tools/README.md`. `.env.example` arrives in phase 2, with the first variable a person has to fill in.
 
 **Consumes:** the seven images, their ports and `/health`.
 
-- [ ] Compose file with the seven applications, ports bound to `127.0.0.1`. PostgreSQL, RabbitMQ and Kong arrive in phase
+- [ ] Compose file with the seven applications, ports bound to `127.0.0.1`. The project is named `part-finder`: without a
+  name, Compose uses the folder, `docker`, and could mix with other projects. PostgreSQL, RabbitMQ and Kong arrive in phase
   2, when something uses them.
 - [ ] Fill `start` with `docker compose -f infrastructure/docker/compose.yaml up --build --detach --wait`, `stop` with
   `down`, `reset` with `down --volumes`, and `urls` with the seven addresses.
